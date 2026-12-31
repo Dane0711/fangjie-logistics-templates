@@ -39,6 +39,17 @@
   EB.REGIONS = ["All", "Americas", "Europe", "Asia-Pacific", "Middle East"];
   EB.FX_NOTE = "Indicative all-in pricing in USD for general cargo. Final rate confirmed on booking.";
   EB.FIXED = { air: 45, lcl: 55, fbaAir: 0.25, fbaLcl: 18, freeCover: 20000, coverRate: 0.0045 };
+  /* Remote / rural delivery: carrier area accessorials (UPS 2026 published list, effective 21 Dec 2026, before fuel). */
+  EB.REMOTE = {
+    metro:  { name: "Metro \u00b7 commercial", short: "Metro \u00b7 commercial", perParcel: 0, cap: 0, days: 0, tag: "", line: "" },
+    res:    { name: "Metro \u00b7 residential", short: "Metro \u00b7 residential", perParcel: 6.95, cap: 95, days: 0, tag: "Residential delivery", line: "Residential delivery" },
+    rural:  { name: "Rural route \u00b7 DAS Extended", short: "Rural \u00b7 DAS Extended", perParcel: 9.65, cap: 165, days: 1, tag: "DAS Extended", line: "DAS Extended" },
+    remote: { name: "Very remote \u00b7 48 states", short: "Very remote \u00b7 48 states", perParcel: 18, cap: 295, days: 2, tag: "Remote area", line: "Remote area surcharge" },
+    ak:     { name: "Alaska", short: "Alaska", perParcel: 49.75, cap: 0, days: 4, tag: "Alaska remote", line: "Alaska remote area" },
+    hi:     { name: "Hawaii", short: "Hawaii", perParcel: 18, cap: 0, days: 3, tag: "Hawaii remote", line: "Hawaii remote area" }
+  };
+  EB.PARCEL_SPLIT = { kg: 30, cbm: 0.09 };
+
 
   /* ---------- Live market benchmarks (public data, refreshed by /scripts/update_market.py) ---------- */
   EB.IDX = { US: "FBX01", CA: "FBX01", MX: "FBX01", GB: "FBX11", DE: "FBX11", FR: "FBX11", NL: "FBX11", IT: "FBX13", ES: "FBX13", AE: "FBX13", SA: "FBX13" };
@@ -114,6 +125,7 @@
     const airW = Math.max(weight, cbm * 167);
     const idx = EB.ticker(input.dest);
     const options = [];
+    const rem = EB.REMOTE[input.remote] || null;
 
     function add(o) {
       if (o.mode === "ocean") {
@@ -122,6 +134,17 @@
         o.tags.push("Index-linked · " + idx.code);
       }
       if (fba) { o.price += o.mode === "air" ? airW * EB.FIXED.fbaAir : cbm * EB.FIXED.fbaLcl; o.days[1] += 2; o.tags.push("FBA prep"); }
+      if (rem && rem.perParcel) {
+        const parcels = Math.max(1, Math.ceil(Math.max(airW / EB.PARCEL_SPLIT.kg, cbm / EB.PARCEL_SPLIT.cbm)));
+        let fee = parcels * rem.perParcel;
+        let line = parcels + (parcels > 1 ? " parcels" : " parcel") + " \u00d7 $" + rem.perParcel.toFixed(2);
+        if (o.mode === "ocean" && rem.cap && fee > rem.cap) { fee = rem.cap; line = "LTL remote stop \u00b7 capped (" + parcels + " parcels)"; }
+        o.price += fee;
+        o.days[0] += rem.days; o.days[1] += rem.days;
+        o.tags.push(rem.tag);
+        o.remoteFee = fee; o.parcels = parcels;
+        o.breakdown.splice(o.mode === "ocean" ? 1 : 2, 0, [rem.line + " \u00b7 " + line, EB.money(fee)]);
+      }
       o.price += cover;
       o.price = Math.max(45, Math.round(o.price));
       o.eta = EB.addDays(new Date(), o.days[1]);
@@ -180,7 +203,7 @@
 
     const rec = weight < 250 && cbm < 1.4 ? "air-saver" : (z.clx && cbm >= 1.6 ? "ocean-express" : "ocean-lcl");
     options.forEach(function (o) { if (o.id === rec) o.badge = "Recommended"; });
-    return { zone: z, cargo: cargo, options: options, cbm: cbm, weight: weight, airW: airW, cover: cover, idx: idx, ref: "EB-" + Math.random().toString(36).slice(2, 6).toUpperCase() };
+    return { zone: z, remote: rem, cargo: cargo, options: options, cbm: cbm, weight: weight, airW: airW, cover: cover, idx: idx, ref: "EB-" + Math.random().toString(36).slice(2, 6).toUpperCase() };
   };
 
   EB.addDays = function (d, n) {
@@ -256,6 +279,7 @@
     { k: ["late", "delay", "guarantee", "refund", "on time"], a: "Our On-Time Pledge: if door delivery lands more than 5 business days past the committed date, we refund 25% of the freight; more than 10 days, 100%. It is written into your booking confirmation." },
     { k: ["human", "call", "phone", "email", "talk", "person", "sales", "wechat", "whatsapp"], a: "Of course. Our team in Shenzhen answers in under 2 minutes on WhatsApp and live line, 24/6 — or leave your address and a lane specialist will reply by email within 2 business hours.", chip: "Contact options" },
     { k: ["hold", "hold stock", "stock in china", "store my stock", "stock", "inventory", "dropship", "drop ship", "dropshipping", "per order", "one by one", "storage", "warehouse in china", "一件代发"], a: "That is our Hold & ship service: your stock stays on our Shenzhen floor and we pick, pack in your branding and ship DDP to each customer the day the order arrives — 6–9 days to the US, 5–8 to the UK, 6–10 to the EU. Storage is $0.39 per CBM per day after 30 free days, pick and pack is $0.99, and DDP parcels start at $6.80 to the US. Run the Hold vs. ship calculator for your own numbers." },
+    { k: ["remote", "rural", "ranch", "farm", "alaska", "hawaii", "out of the way", "countryside", " po box", "das "], a: "Remote addresses carry carrier accessorials on top of linehaul: a residential fee, DAS or Extended DAS for rural ZIPs, or the Remote Area fee. They are charged per parcel, so the quote counts the parcels and shows the fee as its own line; sea freight is capped at our LTL remote-stop rate so a pallet never pays 56 parcel fees. Pick the delivery area in the rate form and you will see it move.", chip: "Open the remote tariff" },
     { k: ["hello", "hi", "hey", "good morning", "good afternoon"], a: "Hello — welcome to Fangjie. Ask me about rates, tracking, customs, FBA or consolidation. Or start with a quote and I will walk you through the options." },
     { k: ["china", "origin", "yiwu", "guangzhou", "shenzhen", "ningbo"], a: "We pick up across China: Shenzhen, Dongguan, Guangzhou, Foshan, Yiwu, Ningbo, Shanghai, Hangzhou, Xiamen and Qingdao — plus inland pickups arranged on request." }
   ];
