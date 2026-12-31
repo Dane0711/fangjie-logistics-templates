@@ -39,16 +39,41 @@
   EB.REGIONS = ["All", "Americas", "Europe", "Asia-Pacific", "Middle East"];
   EB.FX_NOTE = "Indicative all-in pricing in USD for general cargo. Final rate confirmed on booking.";
   EB.FIXED = { air: 45, lcl: 55, fbaAir: 0.25, fbaLcl: 18, freeCover: 20000, coverRate: 0.0045 };
-  /* Remote / rural delivery: carrier area accessorials (UPS 2026 published list, effective 21 Dec 2026, before fuel). */
+  /* Remote / rural delivery - UPS published area accessorials effective 21 Dec 2026, before fuel.
+     com = business address, per parcel.  res = home address, per parcel (area tier + residential delivery charge).
+     cap = our LTL / truck-stop rate per shipment on sea freight (USD); 0 = uncapped, charged per parcel.
+     Contract numbers belong in rates.js, which overrides this block at load. */
   EB.REMOTE = {
-    metro:  { name: "Metro \u00b7 commercial", short: "Metro \u00b7 commercial", perParcel: 0, cap: 0, days: 0, tag: "", line: "" },
-    res:    { name: "Metro \u00b7 residential", short: "Metro \u00b7 residential", perParcel: 6.95, cap: 95, days: 0, tag: "Residential delivery", line: "Residential delivery" },
-    rural:  { name: "Rural route \u00b7 DAS Extended", short: "Rural \u00b7 DAS Extended", perParcel: 9.65, cap: 165, days: 1, tag: "DAS Extended", line: "DAS Extended" },
-    remote: { name: "Very remote \u00b7 48 states", short: "Very remote \u00b7 48 states", perParcel: 18, cap: 295, days: 2, tag: "Remote area", line: "Remote area surcharge" },
-    ak:     { name: "Alaska", short: "Alaska", perParcel: 49.75, cap: 0, days: 4, tag: "Alaska remote", line: "Alaska remote area" },
-    hi:     { name: "Hawaii", short: "Hawaii", perParcel: 18, cap: 0, days: 3, tag: "Hawaii remote", line: "Hawaii remote area" }
+    metro:  { name: "Metro", short: "Metro", com: 0, res: 7.10, cap: 95, days: 0, tag: "", line: "" },
+    das:    { name: "Suburban \u00b7 DAS", short: "Suburban \u00b7 DAS", com: 4.90, res: 14.25, cap: 120, days: 0, tag: "DAS", line: "Delivery area surcharge" },
+    rural:  { name: "Rural \u00b7 DAS Extended", short: "Rural \u00b7 DAS Ext.", com: 6.20, res: 16.75, cap: 165, days: 1, tag: "DAS Extended", line: "DAS Extended" },
+    remote: { name: "Very remote \u00b7 48 states", short: "Very remote", com: 18.00, res: 25.10, cap: 295, days: 2, tag: "Remote area", line: "Remote area surcharge" },
+    ak:     { name: "Alaska", short: "Alaska", com: 49.75, res: 56.85, cap: 0, days: 4, tag: "Alaska remote", line: "Alaska remote area" },
+    hi:     { name: "Hawaii", short: "Hawaii", com: 18.00, res: 25.10, cap: 0, days: 3, tag: "Hawaii remote", line: "Hawaii remote area" }
   };
   EB.PARCEL_SPLIT = { kg: 30, cbm: 0.09 };
+  EB.RES_AIR_EXTRA = 0.50; /* residential delivery is $7.10 ground, $7.60 air: the air difference per parcel */
+
+  /* Hold & ship rate card — DDP parcel, local 3PL, pick/pack and capital assumptions (overridable in rates.js). */
+  EB.HOLD = {
+    parcels: {
+      US: { base: 6.80, inc: 2.20, step: 0.5, free: 0.5, days: "6\u20139 days" },
+      CA: { base: 7.60, inc: 2.40, step: 0.5, free: 0.5, days: "7\u201311 days" },
+      GB: { base: 5.90, inc: 1.90, step: 0.5, free: 0.5, days: "5\u20138 days" },
+      DE: { base: 6.20, inc: 2.00, step: 0.5, free: 0.5, days: "6\u201310 days" },
+      FR: { base: 6.35, inc: 2.05, step: 0.5, free: 0.5, days: "6\u201310 days" },
+      AU: { base: 6.50, inc: 2.10, step: 0.5, free: 0.5, days: "6\u20139 days" }
+    },
+    local: {
+      US: { recv: 0.30, pick: 1.75, post: 5.40, postAdd: 0.55, postFree: 0.45, stor: 0.45, days: "1\u20133 days" },
+      CA: { recv: 0.32, pick: 1.90, post: 6.10, postAdd: 0.60, postFree: 0.45, stor: 0.45, days: "1\u20134 days" },
+      GB: { recv: 0.28, pick: 1.65, post: 3.60, postAdd: 0.40, postFree: 0.45, stor: 0.40, days: "1\u20132 days" },
+      DE: { recv: 0.28, pick: 1.80, post: 4.10, postAdd: 0.45, postFree: 0.45, stor: 0.42, days: "1\u20133 days" },
+      FR: { recv: 0.28, pick: 1.80, post: 4.30, postAdd: 0.48, postFree: 0.45, stor: 0.42, days: "1\u20133 days" },
+      AU: { recv: 0.30, pick: 1.85, post: 5.20, postAdd: 0.55, postFree: 0.45, stor: 0.45, days: "1\u20134 days" }
+    },
+    pick: 0.99, storCbmDay: 0.39, freeDays: 30, holdDays: 60, capital: 0.10, topShare: 0.20, topOrders: 0.70, docFee: 55
+  };
 
 
   /* ---------- Live market benchmarks (public data, refreshed by /scripts/update_market.py) ---------- */
@@ -126,6 +151,7 @@
     const idx = EB.ticker(input.dest);
     const options = [];
     const rem = EB.REMOTE[input.remote] || null;
+    const addr = input.addr === "com" ? "com" : "res";
 
     function add(o) {
       if (o.mode === "ocean") {
@@ -134,16 +160,22 @@
         o.tags.push("Index-linked · " + idx.code);
       }
       if (fba) { o.price += o.mode === "air" ? airW * EB.FIXED.fbaAir : cbm * EB.FIXED.fbaLcl; o.days[1] += 2; o.tags.push("FBA prep"); }
-      if (rem && rem.perParcel) {
-        const parcels = Math.max(1, Math.ceil(Math.max(airW / EB.PARCEL_SPLIT.kg, cbm / EB.PARCEL_SPLIT.cbm)));
-        let fee = parcels * rem.perParcel;
-        let line = parcels + (parcels > 1 ? " parcels" : " parcel") + " \u00d7 $" + rem.perParcel.toFixed(2);
-        if (o.mode === "ocean" && rem.cap && fee > rem.cap) { fee = rem.cap; line = "LTL remote stop \u00b7 capped (" + parcels + " parcels)"; }
-        o.price += fee;
-        o.days[0] += rem.days; o.days[1] += rem.days;
-        o.tags.push(rem.tag);
-        o.remoteFee = fee; o.parcels = parcels;
-        o.breakdown.splice(o.mode === "ocean" ? 1 : 2, 0, [rem.line + " \u00b7 " + line, EB.money(fee)]);
+      if (rem) {
+        const base = addr === "com" ? rem.com : rem.res;
+        const airExtra = o.mode === "air" && addr === "res" ? EB.RES_AIR_EXTRA : 0;
+        const perParcel = base + airExtra;
+        if (perParcel > 0) {
+          const parcels = Math.max(1, Math.ceil(Math.max(airW / EB.PARCEL_SPLIT.kg, cbm / EB.PARCEL_SPLIT.cbm)));
+          let fee = parcels * perParcel;
+          let line = parcels + (parcels > 1 ? " parcels" : " parcel") + " \u00d7 $" + perParcel.toFixed(2);
+          const lbl = rem.com > 0 ? (addr === "res" ? rem.line + " + residential" : rem.line) : "Residential delivery";
+          if (o.mode === "ocean" && rem.cap && fee > rem.cap) { fee = rem.cap; line = "LTL " + (rem.com > 0 ? "remote " : "residential ") + "stop \u00b7 capped (" + parcels + " parcels)"; }
+          o.price += fee;
+          o.days[0] += rem.days; o.days[1] += rem.days;
+          o.tags.push(rem.com > 0 ? (addr === "res" ? rem.tag + " + residential" : rem.tag) : "Residential delivery");
+          o.remoteFee = fee; o.parcels = parcels; o.remoteRate = perParcel;
+          o.breakdown.splice(o.mode === "ocean" ? 1 : 2, 0, [lbl + " \u00b7 " + line, EB.money(fee)]);
+        }
       }
       o.price += cover;
       o.price = Math.max(45, Math.round(o.price));
@@ -203,7 +235,7 @@
 
     const rec = weight < 250 && cbm < 1.4 ? "air-saver" : (z.clx && cbm >= 1.6 ? "ocean-express" : "ocean-lcl");
     options.forEach(function (o) { if (o.id === rec) o.badge = "Recommended"; });
-    return { zone: z, remote: rem, cargo: cargo, options: options, cbm: cbm, weight: weight, airW: airW, cover: cover, idx: idx, ref: "EB-" + Math.random().toString(36).slice(2, 6).toUpperCase() };
+    return { zone: z, remote: rem, addr: addr, cargo: cargo, options: options, cbm: cbm, weight: weight, airW: airW, cover: cover, idx: idx, ref: "EB-" + Math.random().toString(36).slice(2, 6).toUpperCase() };
   };
 
   EB.addDays = function (d, n) {
@@ -294,6 +326,25 @@
     if (best) return { text: best.a, chip: best.chip || null };
     return { text: "Good question. A lane specialist can answer that precisely — share your route and cargo, or pick one of the quick topics below.", chip: null };
   };
+
+  /* ---------- Contract rate overrides: edit rates.js, never this file ---------- */
+  EB.RATES_SOURCE = "Carrier published tariff \u00b7 effective 21 Dec 2026";
+  (function () {
+    var R = window.FJ_RATES;
+    if (!R) return;
+    function merge(t, s) {
+      if (!t || !s) return;
+      Object.keys(s).forEach(function (k) {
+        var v = s[k];
+        if (v === null || v === undefined) return;
+        if (typeof v === "object" && !Array.isArray(v)) { if (t[k] && typeof t[k] === "object") merge(t[k], v); }
+        else t[k] = v;
+      });
+    }
+    ["FIXED", "REMOTE", "PARCEL_SPLIT", "HOLD"].forEach(function (key) { if (R[key]) merge(EB[key], R[key]); });
+    if (typeof R.RES_AIR_EXTRA === "number") EB.RES_AIR_EXTRA = R.RES_AIR_EXTRA;
+    if (R.source) EB.RATES_SOURCE = R.source;
+  })();
 
   window.EB = EB;
 })();

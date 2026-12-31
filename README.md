@@ -7,7 +7,7 @@ designs and tool sets. Pick one letter, then we swap in the real licences, rates
 | | Folder | Direction | Feel |
 |---|---|---|---|
 | **A** | `A-editorial/` | The editorial house | Warm paper, Fraunces serif, quiet confidence; quote slip, Bridge dashboard, index desk, drawer tracking |
-| **B** | `B-terminal/` | The terminal | Swiss grid, electric blue, hard shadows; 4-tab terminal (rate · landed cost · load plan · track), control tower, customs pre-check, rate outlook |
+| **B** | `B-terminal/` | The terminal | Swiss grid, electric blue, hard shadows; 4-tab terminal (rate · landed cost · load plan · track), **Hold & ship** per-order calculator, **Remote & rural** US area pricing, control tower, customs pre-check, rate outlook, US delivery-area rate sheet (PDF) |
 | **C** | `C-nightwatch/` | Nightwatch | Near-black, Anton headlines, amber heat; full-screen tracker, network radar, CO₂ per option, Night Desk, market tape |
 
 Root `index.html` is a chooser page with live index prices.
@@ -55,7 +55,29 @@ chooser, all three templates and the live feed work as static files.
 * Licences: shown as credential types only (NVOCC, FMC OTI bond on file, IATA CASS, AEO Advanced,
   ISO 9001, licensed customs broker) — **no invented licence numbers**; add the real numbers before launch.
 * Rate cards in `engine.js`: `EB.ZONES[dest] = { air:[$/kg, minDays, maxDays], saver, lcl:[$/CBM, …], clx, fcl:[low, high, …] }`, fees in `EB.FIXED`.
+* B only — real published numbers: the remote / rural area tariff (`EB.REMOTE`, `EB.HOLD`) is UPS's published list effective
+  21 Dec 2026 (before fuel, before contract discount): residential $7.10 ground / $7.60 air; DAS $4.90 com / $7.15 res;
+  DAS Extended $6.20 / $9.65; Remote 48 states $18.00; Alaska $49.75; Hawaii $18.00. `EB.REMOTE[key].res` is the all-in home
+  price (area fee + residential). Our sea caps ($95 / $120 / $165 / $295) and the Hold & ship card are Fangjie assumptions —
+  replace them with contract numbers and the whole Terminal re-prices (see below).
 * Brand name renders as `FANGJIE` (wordmark in each template's header/footer), legal line `Fangjie Logistics Co., Ltd.`.
+
+## B · contract rate card (`B-terminal/rates.js`)
+
+`rates.js` loads **before** `engine.js` and overrides the default rate tables at boot (`window.FJ_RATES` → merged into
+`EB.FIXED`, `EB.REMOTE`, `EB.PARCEL_SPLIT`, `EB.HOLD`, `EB.RES_AIR_EXTRA`). Nothing is uncommented today, so B runs on the
+published tariff above. To switch to Fangjie's own contract rates, uncomment a block and edit the numbers:
+
+```js
+REMOTE: { rural: { com: 5.40, res: 14.90, cap: 150 } },   // only the keys you change
+HOLD:   { pick: 0.85, parcels: { US: { base: 6.40, inc: 2.05 } } },
+```
+
+One edit re-prices the instant quote, the Remote & rural section, the Hold & ship calculator and the rate sheet text that
+quotes them (the sheet is static — regenerate it from `rates/fj-us-delivery-area-rate-sheet.html` after changing numbers).
+
+`B-terminal/rates/fj-us-delivery-area-rate-sheet.html` / `.pdf` — one-page US delivery-area rate sheet for clients (ZIP tiers,
+business vs home per-parcel fee, caps, worked examples, how to charge at checkout). Linked from section 04.
 
 ## Files
 
@@ -65,6 +87,8 @@ market.json                live index snapshot (rewritten by the Action)
 A-editorial/ B-terminal/ C-nightwatch/
   index.html               one-file page (CSS + HTML + JS inline)
   engine.js                shared quote / tracking / desk engine (+ market link)
+B-terminal/rates.js        contract rate overrides (loaded before engine.js)
+B-terminal/rates/          US delivery-area rate sheet (HTML source + PDF)
   fonts/ fonts.css         self-hosted Fraunces, Manrope, Archivo, JetBrains Mono, Anton, Inter
   img/                     photography (Pexels licence)
 scripts/update_market.py   FBX + WCI fetcher

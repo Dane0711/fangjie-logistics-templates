@@ -111,7 +111,11 @@ button{background:none;border:0;cursor:pointer}
 .tpanel.active{display:block;animation:fade .35s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .fgrid{display:grid;gap:14px;align-items:end}
-.fgrid.rate{grid-template-columns:.92fr .96fr 1.12fr 1.05fr .62fr .62fr auto}
+.fgrid.rate{grid-template-columns:.76fr .9fr .92fr .84fr .82fr .62fr .62fr auto}
+.fgrid.rate .fld select,.fgrid.rate .fld input{font-size:13px;padding-left:10px}
+.fgrid.rate .fld select{padding-right:26px;background-position:right 9px center}
+.fgrid.rate .fld .suffix input{padding-right:32px;padding-left:9px}
+.fgrid.rate .fld .suffix span{right:8px;font-size:10px}
 .fgrid.lc{grid-template-columns:repeat(3,1fr)}
 .fgrid.lp{grid-template-columns:repeat(3,1fr)}
 .fld{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -501,6 +505,8 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
 .hc-body{padding:clamp(16px,2vw,26px)}
 .hc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end}
 .hc-grid .btn{height:46px;width:100%}
+#hcRun{grid-column:span 3}
+@media(max-width:880px){#hcRun{grid-column:auto}}
 @media(max-width:880px){.hc-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.hc-grid{gap:10px}}
 .hc-out{margin-top:22px;border-top:1px solid var(--ink);padding-top:18px;display:none}
@@ -573,7 +579,8 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
 .rur-cell{padding:18px 20px 20px;border-right:1px solid var(--ink)}
 .rur-cell:last-child{border-right:0}
 .rur-cell span{display:block;font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:11px}
-.rur-cell code{display:block;font:600 15.5px/1.35 var(--mono);letter-spacing:-.02em;margin-bottom:9px}
+.rur-cell code{display:block;font:600 14px/1.42 var(--mono);letter-spacing:-.02em;margin-bottom:9px;white-space:nowrap}
+.rur-tbl td.num i{font-style:normal;font:500 9.5px/1 var(--mono);color:var(--grey);letter-spacing:.06em;margin-left:2px}
 .rur-cell p{font-size:12.5px;line-height:1.56;color:var(--ink-2)}
 .rur-eg{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .rur-eg div{border:1px solid var(--ink);padding:13px 16px 14px;font-size:13px;line-height:1.56;background:#fff}
@@ -582,6 +589,9 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
 .rur-try span{font:500 10px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
 .rur-try button{font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--ink);padding:8px 11px;background:#fff;cursor:pointer}
 .rur-try button:hover{background:var(--ink);color:#fff}
+.rur-sheet{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.rur-sheet .btn{height:42px;font-size:12px;padding:0 18px}
+.rur-sheet span{font:500 11px/1.55 var(--sans);color:var(--grey);max-width:74ch}
 @media(max-width:820px){.rur-form{grid-template-columns:1fr}.rur-cell{border-right:0;border-bottom:1px solid var(--ink)}.rur-cell:last-child{border-bottom:0}.rur-eg{grid-template-columns:1fr}}
 </style>
 </head>
@@ -682,6 +692,7 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
             <div class="fld"><label for="r-origin">Pickup · China</label><select id="r-origin"></select></div>
             <div class="fld"><label for="r-dest">Deliver to</label><select id="r-dest"></select></div>
             <div class="fld"><label for="r-area">Delivery area</label><select id="r-area"></select></div>
+            <div class="fld"><label for="r-addr">Address</label><select id="r-addr"><option value="res">Residential</option><option value="com">Commercial</option></select></div>
             <div class="fld"><label for="r-cargo">Cargo</label><select id="r-cargo"></select></div>
             <div class="fld"><label for="r-weight">Weight</label><div class="suffix"><input id="r-weight" type="number" min="1" value="100" inputmode="numeric"><span>KG</span></div></div>
             <div class="fld"><label for="r-cbm">Volume</label><div class="suffix"><input id="r-cbm" type="number" min="0.02" step="0.01" value="0.6" inputmode="decimal"><span>CBM</span></div></div>
@@ -693,8 +704,8 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
           </div>
           <div class="rur-try">
             <span>Try a remote example</span>
-            <button type="button" data-rur="100,0.6,rural">Ranch outside Alpine, TX · 100 kg</button>
-            <button type="button" data-rur="1100,5,remote">5 CBM pallet · very remote route</button>
+            <button type="button" data-rur="100,0.6,rural,res">Ranch outside Alpine, TX · 100 kg</button>
+            <button type="button" data-rur="1100,5,remote,com">5 CBM pallet · very remote route</button>
           </div>
         </form>
         <div class="rres" id="rRes" aria-live="polite"></div>
@@ -867,6 +878,8 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
       <div class="hc-body">
         <div class="hc-grid">
           <div class="fld"><label for="hc-dest">Sell into</label><select id="hc-dest"></select></div>
+          <div class="fld"><label for="hc-area">Delivery area</label><select id="hc-area"></select></div>
+          <div class="fld"><label for="hc-addr">Address</label><select id="hc-addr"><option value="res">Home · residential</option><option value="com">Business · commercial</option></select></div>
           <div class="fld"><label for="hc-skus">Styles (SKUs)</label><input id="hc-skus" type="number" min="1" step="1" value="12" inputmode="numeric"></div>
           <div class="fld"><label for="hc-units">Units per style</label><input id="hc-units" type="number" min="1" step="1" value="300" inputmode="numeric"></div>
           <div class="fld"><label for="hc-cost">Cost per unit</label><div class="suffix"><input id="hc-cost" type="number" min="0" step="0.5" value="14" inputmode="decimal"><span>USD</span></div></div>
@@ -928,64 +941,79 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
 
     <div class="tbl-wrap rur-tbl rv">
       <table class="lt">
-        <thead><tr><th style="width:29%">What the carrier charges</th><th style="width:17%">2026 list rate</th><th>When it applies</th><th style="width:13%">Days added</th></tr></thead>
+        <thead><tr><th style="width:27%">What the carrier charges</th><th style="width:13%">Business address</th><th style="width:13%">Home address</th><th>When it applies</th><th style="width:11%">Days added</th></tr></thead>
         <tbody>
           <tr>
-            <td class="name"><b>Residential delivery</b><span>any home address</span></td>
-            <td class="num"><b>$6.95</b><span>per parcel</span></td>
-            <td>Any address the courier cannot bill as commercial — a suburb, a small town, a ranch house.</td>
+            <td class="name"><b>No area surcharge</b><span>residential delivery only</span></td>
+            <td class="num"><b>$0</b><span>per parcel</span></td>
+            <td class="num"><b>$7.10</b><span>per parcel</span></td>
+            <td>Any home address, wherever it is: the residential delivery charge applies to every parcel, on top of any area fee below.</td>
             <td class="num"><b>—</b></td>
           </tr>
           <tr>
-            <td class="name"><b>Delivery Area Surcharge</b><span>lightly served routes</span></td>
-            <td class="num"><b>$4.90 – $7.15</b><span>commercial / residential</span></td>
-            <td>Edge-of-metro and low-density ZIPs on the carrier's list: <span class="zip">7,625 ZIP codes</span></td>
+            <td class="name"><b>Delivery Area Surcharge</b><span>suburban &amp; lightly served routes</span></td>
+            <td class="num"><b>$4.90</b><span>per parcel</span></td>
+            <td class="num"><b>$14.25</b><span>$7.15 + $7.10</span></td>
+            <td>Edge-of-metro and low-density ZIPs on the carrier's list: <span class="zip">7,609 ZIP codes</span></td>
             <td class="num"><b>—</b></td>
           </tr>
           <tr>
             <td class="name"><b>DAS Extended</b><span>small towns &amp; rural routes</span></td>
-            <td class="num"><b>$6.20 – $9.65</b><span>commercial / residential</span></td>
-            <td>A town of 8,000 people, or a farm road 40 miles from the terminal: <span class="zip">14,275 ZIP codes</span></td>
+            <td class="num"><b>$6.20</b><span>per parcel</span></td>
+            <td class="num"><b>$16.75</b><span>$9.65 + $7.10</span></td>
+            <td>A town of 8,000 people, or a farm road 40 miles from the terminal: <span class="zip">11,870 ZIP codes</span></td>
             <td class="num"><b>+0–1 day</b></td>
           </tr>
           <tr>
             <td class="name"><b>Remote Area Surcharge</b><span>no daily courier stop</span></td>
-            <td class="num"><b>$18.00</b><span>$49.75 in Alaska</span></td>
-            <td>Routes the carrier serves as a drive-out: <span class="zip">3,591 ZIPs in the 48 states · 219 in Alaska · 68 in Hawaii</span></td>
+            <td class="num"><b>$18.00</b><span>per parcel</span></td>
+            <td class="num"><b>$25.10</b><span>$18.00 + $7.10</span></td>
+            <td>Routes the carrier serves as a drive-out: <span class="zip">6,009 ZIPs in the 48 states · 219 in Alaska · 68 in Hawaii</span></td>
             <td class="num"><b>+1–3 days</b></td>
           </tr>
           <tr>
+            <td class="name"><b>Alaska &amp; Hawaii remote</b><span>outside the 48 states</span></td>
+            <td class="num"><b>$49.75 <i>AK</i><br>$18.00 <i>HI</i></b><span>per parcel</span></td>
+            <td class="num"><b>$56.85 <i>AK</i><br>$25.10 <i>HI</i></b><span>incl. residential</span></td>
+            <td>Every listed ZIP in Alaska (219) and Hawaii (68). Charged per parcel on both air and sea — no cap.</td>
+            <td class="num"><b>+2–4 days</b></td>
+          </tr>
+          <tr>
             <td class="name"><b>Fuel</b><span>on everything above</span></td>
-            <td class="num"><b>weekly %</b><span>indexed</span></td>
+            <td class="num" colspan="2"><b>weekly %</b><span>indexed</span></td>
             <td>Applied to the freight charge and to each accessorial on the invoice, updated weekly.</td>
             <td class="num"><b>—</b></td>
           </tr>
         </tbody>
       </table>
     </div>
-    <div class="rur-note rv">Rates: carrier 2026 published tariff, effective 21 Dec 2026 — list prices before fuel and before any contract discount. We buy at a discount and pass the accessorial through at cost; our margin is in the linehaul. ZIP counts are the carrier's own surcharge file: 25,778 ZIP codes carry a fee, and 14,275 of them are Extended DAS — so if a ZIP is surcharged at all, rural is the most likely tier.</div>
+    <div class="rur-note rv">Rates: carrier published tariff effective 21 Dec 2026 — list prices, before fuel and before any contract discount. Home column = area fee + residential delivery; the residential charge is $7.10 on ground and $7.60 on air, and air quotes carry the $7.60. ZIP counts are from the same 21 Dec 2026 listing: 25,775 ZIP codes carry an area fee — 7,609 standard DAS, 11,870 Extended, 6,009 Remote in the 48 states, 219 in Alaska, 68 in Hawaii. Remote coverage grew 67% in this release (3,591 → 6,009), so a ZIP that was rural last week may be remote today; the quote already reflects the list in force. We buy at a discount and pass the accessorial through at cost; our margin is in the linehaul.</div>
+    <div class="rur-sheet rv">
+      <a class="btn ghost" href="rates/fj-us-delivery-area-rate-sheet.pdf" target="_blank" rel="noopener">US delivery-area rate sheet · PDF ↗</a>
+      <span>One page for your checkout or finance team: every ZIP tier, the business and home fee, our caps, and how to pass the fee through at checkout.</span>
+    </div>
 
     <div class="rur-form rv">
       <div class="rur-cell">
         <span>Step 1 — count the parcels</span>
-        <code>parcels = ceil( max( kg ÷ 30 , CBM ÷ 0.09 ) )</code>
+        <code>parcels = ceil( max(<br>&nbsp;&nbsp;kg ÷ 30 ,<br>&nbsp;&nbsp;CBM ÷ 0.09 ) )</code>
         <p>Estimated from chargeable weight and volume. The fee is charged per package, never per kilogram — so the same goods split into four loose boxes pay four times.</p>
       </div>
       <div class="rur-cell">
         <span>Step 2 — air pays every parcel</span>
-        <code>air = parcels × rate</code>
-        <p>Air finishes as parcels, so each one pays the area fee. Seven parcels to a rural route adds 7 × $9.65 = $67.55, on top of the freight — and two more days.</p>
+        <code>air = parcels × (area + residential)</code>
+        <p>Air finishes as parcels, so each one pays the area fee. Seven parcels to a rural home add 7 × $16.75 = $117.25 on top of the freight (DAS Extended $9.65 + residential $7.60 air) — and a day.</p>
       </div>
       <div class="rur-cell">
         <span>Step 3 — sea is capped</span>
         <code>sea = min( parcels × rate , LTL cap )</code>
-        <p>Past a few pallets we stop sending parcels and book a truck to the gate instead. Our caps, per shipment: $95 residential, $165 rural, $295 remote.</p>
+        <p>Past a few pallets we stop sending parcels and book a truck to the gate instead. Our caps, per shipment: $95 metro home, $120 DAS, $165 rural, $295 remote. Alaska and Hawaii stay per parcel.</p>
       </div>
     </div>
 
     <div class="rur-eg rv">
-      <div><b>Apparel · 100 kg / 0.6 CBM → 7 parcels</b>Rural route: +$67.55, uncapped on either mode, and the committed date moves out by a day. Alaska: 7 × $49.75 = $348.25 — the same box, five times the fee.</div>
-      <div><b>5 CBM pallet → 56 parcels → $540 → capped</b>A very remote stop would be 56 × $18.00 = $1,008 at parcel rates. The LTL cap turns it into $295 and a truck. That cap is why a remote quote does not explode with volume.</div>
+      <div><b>Apparel · 100 kg / 0.6 CBM → 7 parcels</b>Rural home: +$117.25 (7 × $16.75), uncapped on either mode, and the committed date moves out by a day. The same box to an Alaska home: 7 × $56.85 = $397.95. A business address in that rural ZIP pays $6.20 a parcel — $43.40.</div>
+      <div><b>5 CBM pallet → 56 parcels → capped at $295</b>A very remote stop would be 56 × $18.00 = $1,008 at business parcel rates, or $1,405.60 to a home. The LTL cap turns either into $295 and a truck. That cap is why a remote quote does not explode with volume.</div>
     </div>
 
     <div class="hs-fit rv">
@@ -1003,7 +1031,7 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
         <ul>
           <li><i>–</i><span>No surprise re-invoice<small>If the ZIP is on the carrier's list, the accessorial is on your quote before you book — not on an invoice three weeks after delivery.</small></span></li>
           <li><i>–</i><span>No guessing the tier<small>Every address is checked against the carrier's surcharge file at booking. If it moves a tier, you see the new number before the label is printed.</small></span></li>
-          <li><i>–</i><span>No “free remote shipping”<small>Somebody pays the $67.55 — usually everyone else, in a higher flat rate. We would rather show it to you on its own line.</small></span></li>
+          <li><i>–</i><span>No “free remote shipping”<small>Somebody pays the $117.25 — usually everyone else, in a higher flat rate. We would rather show it to you on its own line.</small></span></li>
           <li><i>–</i><span>No hand-quote for tiny jobs<small>Over 12 parcels, 1,000 kg or 3 pallets into one remote stop, we price by hand within two hours — liftgate, appointment window, limited access.</small></span></li>
         </ul>
       </div>
@@ -1118,7 +1146,7 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
         <div class="fq"><button aria-expanded="false">What happens if my shipment is late?<i>+</i></button><div class="a"><p>Every door-to-door booking has a committed date on its confirmation. More than five business days late: 25% of freight refunded. More than ten: 100%. We track it and process the refund within seven business days — no claim form.</p></div></div>
         <div class="fq"><button aria-expanded="false">Can I use my own customs broker or carrier rates?<i>+</i></button><div class="a"><p>Yes. You can keep your own broker and still use the Terminal for booking, tracking and documents; there is a simple annual plan for that. Bring your negotiated carrier contracts and we will load them as private rates for your team.</p></div></div>
         <div class="fq"><button aria-expanded="false">Can you hold my stock in China and ship each order to my customer?<i>+</i></button><div class="a"><p>Yes — that is Hold &amp; ship. Your suppliers deliver to our Shenzhen warehouse: receiving is free, storage is free for 30 days and then $0.39 per CBM per day. We prep and brand-pack the units once, then pick, pack and ship DDP to your customer when the order lands — 6–9 business days to the US, 5–8 to the UK, 6–10 to the EU, from $6.80 per parcel to the US plus $0.99 pick and pack. It suits launches, long-tail styles, drops and pre-orders. Once a style sells 40+ a week, move that style into local stock and keep the rest here.</p></div></div>
-        <div class="fq"><button aria-expanded="false">Do you deliver to rural addresses — a ranch, a farm, a cabin?<i>+</i></button><div class="a"><p>Yes, door to door. Rural ZIPs carry the carrier's area surcharge — DAS Extended at $9.65 per residential parcel, or the Remote Area fee of $18.00, $49.75 in Alaska — so the quote counts the parcels and shows that fee on its own line before you book. Above a few pallets the fee is capped at our LTL remote-stop rate, and the committed date moves out by one to three days. Nothing is re-invoiced later.</p></div></div>
+        <div class="fq"><button aria-expanded="false">Do you deliver to rural addresses — a ranch, a farm, a cabin?<i>+</i></button><div class="a"><p>Yes, door to door. Every home parcel carries the residential delivery charge ($7.10 ground, $7.60 air), and rural ZIPs add the carrier's area surcharge on top — DAS Extended $9.65, so $16.75 a parcel to a rural home; Remote Area $18.00, so $25.10; $56.85 in Alaska. Business addresses pay the area fee only. The quote counts the parcels and shows the total on its own line before you book. Above a few pallets sea freight is capped at our LTL remote-stop rate, and the committed date moves out by one to four days. Nothing is re-invoiced later.</p></div></div>
         <div class="fq"><button aria-expanded="false">How do payments and terms work?<i>+</i></button><div class="a"><p>Invoices in USD, EUR, GBP or HKD by bank transfer or ACH. Approved accounts get 30-day terms from their second shipment. Rates are held for 72 hours without a card, and you are only charged once the booking is confirmed in writing.</p></div></div>
       </div>
     </div>
@@ -1204,6 +1232,7 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
   </div>
 </div>
 
+<script src="rates.js"></script>
 <script src="engine.js"></script>
 <script>
 (function(){
@@ -1266,19 +1295,19 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
   tabs.forEach(function(t){ t.addEventListener("click", function(){ activateTab(t.dataset.tab); }); });
 
   /* ---------- RATE ---------- */
-  var R = { origin:$("#r-origin"), dest:$("#r-dest"), area:$("#r-area"), cargo:$("#r-cargo"), weight:$("#r-weight"), cbm:$("#r-cbm"), fba:$("#r-fba") };
+  var R = { origin:$("#r-origin"), dest:$("#r-dest"), area:$("#r-area"), addr:$("#r-addr"), cargo:$("#r-cargo"), weight:$("#r-weight"), cbm:$("#r-cbm"), fba:$("#r-fba") };
   EB.ORIGINS.forEach(function(o){ var op=document.createElement("option"); op.value=o; op.textContent=o+", CN"; R.origin.appendChild(op); });
   var zKeys = Object.keys(EB.ZONES);
-  zKeys.forEach(function(k){ var op=document.createElement("option"); op.value=k; op.textContent=EB.ZONES[k].name + " · " + k; if(k==="US") op.selected=true; R.dest.appendChild(op); });
+  zKeys.forEach(function(k){ var op=document.createElement("option"); op.value=k; op.textContent=EB.ZONES[k].name; if(k==="US") op.selected=true; R.dest.appendChild(op); });
   EB.CARGO.forEach(function(c){ var op=document.createElement("option"); op.value=c.id; op.textContent=c.name; R.cargo.appendChild(op); });
-  ["metro","res","rural","remote","ak","hi"].forEach(function(k){ var op=document.createElement("option"); op.value=k; op.textContent=EB.REMOTE[k].short; R.area.appendChild(op); });
+  Object.keys(EB.REMOTE).forEach(function(k){ var op=document.createElement("option"); op.value=k; op.textContent=EB.REMOTE[k].short; R.area.appendChild(op); });
 
   var lastQ = null, lastInput = null, pick = null;
   function runRate(scroll){
-    var input = { dest:R.dest.value, cargo:R.cargo.value, remote:R.area.value, weight:Math.max(1, +R.weight.value||100), cbm:Math.max(0.02, +R.cbm.value||0.6), fba:R.fba.checked };
+    var input = { dest:R.dest.value, cargo:R.cargo.value, remote:R.area.value, addr:R.addr.value, weight:Math.max(1, +R.weight.value||100), cbm:Math.max(0.02, +R.cbm.value||0.6), fba:R.fba.checked };
     lastInput = input;
     var q = EB.computeQuote(input); lastQ = q;
-    var html = '<div class="rres-head"><b>' + input.weight + ' kg · ' + q.cbm.toFixed(2) + ' CBM → ' + q.zone.name + (q.remote && q.remote.perParcel ? ' · ' + q.remote.name : '') + '</b><span class="mono" style="color:var(--grey)">ref ' + q.ref + ' · committed dates from today</span></div><div class="rres-grid">';
+    var html = '<div class="rres-head"><b>' + input.weight + ' kg · ' + q.cbm.toFixed(2) + ' CBM → ' + q.zone.name + (q.remote && (q.addr === 'com' ? q.remote.com : q.remote.res) ? ' · ' + q.remote.name + (q.addr === 'res' ? ' · home' : ' · business') : '') + '</b><span class="mono" style="color:var(--grey)">ref ' + q.ref + ' · committed dates from today</span></div><div class="rres-grid">';
     q.options.forEach(function(o, i){
       var per = o.mode === "air" ? o.price / q.airW : o.price / Math.max(input.weight, 1);
       html += '<article class="rcard' + (o.badge === "Recommended" ? " rec" : "") + '" data-i="' + i + '">'
@@ -1294,7 +1323,7 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
     if(scroll) box.scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "nearest"});
   }
   $("#quoteForm").addEventListener("submit", function(e){ e.preventDefault(); runRate(false); });
-  $$("#quoteForm [data-rur]").forEach(function(b){ b.addEventListener("click", function(){ var p = b.dataset.rur.split(","); R.weight.value = p[0]; R.cbm.value = p[1]; R.area.value = p[2]; runRate(true); }); });
+  $$("#quoteForm [data-rur]").forEach(function(b){ b.addEventListener("click", function(){ var p = b.dataset.rur.split(","); R.weight.value = p[0]; R.cbm.value = p[1]; R.area.value = p[2]; if(p[3]) R.addr.value = p[3]; runRate(true); }); });
   $("#rRes").addEventListener("click", function(e){
     var b = e.target.closest("[data-pick]"); if(!b || !lastQ) return;
     pick = lastQ.options[+b.closest(".rcard").dataset.i];
@@ -1491,25 +1520,7 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
   });
 
   /* ---------- HOLD & SHIP (hold vs. local 3PL vs. split) ---------- */
-  var HOLD = {
-    parcels: {
-      US: { base: 6.80, inc: 2.20, step: 0.5, free: 0.5, days: "6–9 days" },
-      CA: { base: 7.60, inc: 2.40, step: 0.5, free: 0.5, days: "7–11 days" },
-      GB: { base: 5.90, inc: 1.90, step: 0.5, free: 0.5, days: "5–8 days" },
-      DE: { base: 6.20, inc: 2.00, step: 0.5, free: 0.5, days: "6–10 days" },
-      FR: { base: 6.35, inc: 2.05, step: 0.5, free: 0.5, days: "6–10 days" },
-      AU: { base: 6.50, inc: 2.10, step: 0.5, free: 0.5, days: "6–9 days" }
-    },
-    local: {
-      US: { recv: 0.30, pick: 1.75, post: 5.40, postAdd: 0.55, postFree: 0.45, stor: 0.45, days: "1–3 days" },
-      CA: { recv: 0.32, pick: 1.90, post: 6.10, postAdd: 0.60, postFree: 0.45, stor: 0.45, days: "1–4 days" },
-      GB: { recv: 0.28, pick: 1.65, post: 3.60, postAdd: 0.40, postFree: 0.45, stor: 0.40, days: "1–2 days" },
-      DE: { recv: 0.28, pick: 1.80, post: 4.10, postAdd: 0.45, postFree: 0.45, stor: 0.42, days: "1–3 days" },
-      FR: { recv: 0.28, pick: 1.80, post: 4.30, postAdd: 0.48, postFree: 0.45, stor: 0.42, days: "1–3 days" },
-      AU: { recv: 0.30, pick: 1.85, post: 5.20, postAdd: 0.55, postFree: 0.45, stor: 0.45, days: "1–4 days" }
-    },
-    pick: 0.99, storCbmDay: 0.39, freeDays: 30, holdDays: 60, capital: 0.10, topShare: 0.20, topOrders: 0.70, docFee: 55
-  };
+  var HOLD = EB.HOLD;
   var hcD = function(n){ return "$" + Math.round(n).toLocaleString("en-US"); };
   var hc2 = function(n){ return "$" + (Math.round(n * 100) / 100).toFixed(2); };
   function runHold(){
@@ -1524,13 +1535,19 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
     var orders = Math.max(1, Math.round(+$("#hc-orders").value || 1));
     var units = skus * perStyle;
     var idx = EB.ticker(d), factor = idx && idx.factor ? idx.factor : 1;
+    /* per-order accessorial on the last mile (US: residential + DAS / Extended / Remote / AK / HI) */
+    var areaKey = ($("#hc-area") && $("#hc-area").value) || "metro";
+    var addrKey = ($("#hc-addr") && $("#hc-addr").value) === "com" ? "com" : "res";
+    var AREA = (d === "US" && EB.REMOTE[areaKey]) ? EB.REMOTE[areaKey] : null;
+    var areaFee = AREA ? (addrKey === "com" ? AREA.com : AREA.res) : 0;
+    var areaName = AREA ? (AREA.name + " \u00b7 " + (addrKey === "com" ? "business" : "home")) : "no area surcharge outside the US";
 
     /* A — ship everything to a local 3PL */
     var bulk = cbm * z.lcl[0] * factor + HOLD.docFee / units;
     var avgMonths = Math.max(0.5, (units / orders) / 2);
     var storA = lp.stor * avgMonths;
     var postA = lp.post + Math.max(0, Math.ceil((wt - lp.postFree) / 0.45)) * lp.postAdd;
-    var perA = bulk + lp.recv + storA + lp.pick + postA;
+    var perA = bulk + lp.recv + storA + lp.pick + postA + areaFee;
     var cashA = units * (cost + bulk + lp.recv + lp.pick);
     var sixA = perA * orders * 6 + cashA * HOLD.capital / 2;
 
@@ -1538,7 +1555,7 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
     var chg = Math.round(Math.max(wt, cbm * 167) * 10) / 10;
     var parcel = pp.base + Math.max(0, Math.ceil((chg - pp.free) / pp.step)) * pp.inc;
     var storB = cbm * HOLD.storCbmDay * Math.max(0, HOLD.holdDays - HOLD.freeDays);
-    var perB = parcel + HOLD.pick + storB;
+    var perB = parcel + HOLD.pick + storB + areaFee;
     var cashB = units * cost;
     var sixB = perB * orders * 6 + cashB * HOLD.capital / 2;
 
@@ -1561,13 +1578,15 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
       ["Local storage · " + avgMonths.toFixed(1) + " mo avg", hc2(storA)],
       ["Pick, pack &amp; materials", hc2(lp.pick)],
       ["Last-mile postage", hc2(postA)],
+      ["Residential / area accessorial", areaFee > 0 ? hc2(areaFee) : "—"],
       ["Delivered in", lp.days]
     ];
     var rowsB = [
       ["DDP parcel · " + chg.toFixed(2) + " kg chg.", hc2(parcel)],
       ["Pick, pack &amp; insert", hc2(HOLD.pick)],
       ["Storage · " + HOLD.holdDays + " days here", hc2(storB)],
-      ["Duty, clearance, last mile", "Included"],
+      ["Duty, clearance, line haul", "Included"],
+      ["Residential / area accessorial", areaFee > 0 ? hc2(areaFee) : "—"],
       ["Delivered in", pp.days]
     ];
     var rowsC = [
@@ -1591,21 +1610,27 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
     } else {
       verdict = '<strong>Ship this range to a local 3PL.</strong> At ' + wt.toFixed(2) + ' kg a unit, bulk ocean freight beats parcels: ' + hc2(diff) + ' cheaper per order and ' + hcD(save6) + ' cheaper over six months. Keep new and unproven styles in Shenzhen until they earn a place on the pallet — that is Option C.';
     }
-    out.innerHTML = '<div class="hc-lead">For <b>' + skus + ' styles × ' + perStyle.toLocaleString("en-US") + ' units</b> — <b>' + units.toLocaleString("en-US") + ' units</b> in total — selling <b>' + orders.toLocaleString("en-US") + ' orders a month</b> into <b>' + z.name + '</b>. Bulk freight is re-based to today\u2019s FBX print (×' + factor.toFixed(3) + ').</div>'
+    out.innerHTML = '<div class="hc-lead">For <b>' + skus + ' styles × ' + perStyle.toLocaleString("en-US") + ' units</b> — <b>' + units.toLocaleString("en-US") + ' units</b> in total — selling <b>' + orders.toLocaleString("en-US") + ' orders a month</b> into <b>' + z.name + '</b> \u00b7 ' + areaName + (areaFee > 0 ? ' (+' + hc2(areaFee) + ' a parcel)' : ' (no area fee)') + '. Bulk freight is re-based to today\u2019s FBX print (×' + factor.toFixed(3) + ').</div>'
       + '<div class="hc-cards">'
       + hcard(!winB ? "rec" : "", "Option A", "Ship everything to a local 3PL", perA, rowsA, cashA, sixA)
       + hcard(winB ? "rec" : "", "Option B", "Hold it in Shenzhen, ship per order", perB, rowsB, cashB, sixB)
       + hcard("", "Option C", "Split: winners local, tail here", perC, rowsC, cashC, sixC)
       + '</div>'
       + '<div class="hc-verdict"><b>Verdict</b><p>' + verdict + '</p></div>'
-      + '<div class="hc-foot-note">Duty is inside every option: sea DDP on Option A, DDP parcels on B and C. Option A assumes a ' + z.name + ' 3PL at published market rates. Option C assumes the top 20% of styles carry 70% of orders. Storage on B is costed at ' + HOLD.holdDays + ' days; drop it to 45 days for fast movers.</div>';
+      + '<div class="hc-foot-note">Duty is inside every option: sea DDP on Option A, DDP parcels on B and C. Option A assumes a ' + z.name + ' 3PL at published market rates. Option C assumes the top 20% of styles carry 70% of orders. Storage on B is costed at ' + HOLD.holdDays + ' days; drop it to 45 days for fast movers. Last-mile accessorials are carrier list rates (21 Dec 2026), charged per parcel on both options \u2014 $16.75 to a rural home, $25.10 to a very remote home \u2014 so a ranch order costs more wherever the stock sits; the gap between options is what the calculator is for.</div>';
     out.classList.add("show");
   }
   (function initHold(){
     var dest = $("#hc-dest"); if(!dest) return;
     dest.innerHTML = ["US","CA","GB","DE","FR","AU"].map(function(k){ return '<option value="' + k + '">' + EB.ZONES[k].name + '</option>'; }).join("");
+    var areaSel = $("#hc-area"), addrSel = $("#hc-addr");
+    if(areaSel){
+      areaSel.innerHTML = Object.keys(EB.REMOTE).map(function(k){ return '<option value="' + k + '">' + EB.REMOTE[k].name + '</option>'; }).join("");
+    }
     ["hc-skus","hc-units","hc-cost","hc-wt","hc-cbm","hc-orders"].forEach(function(id){ var el = $("#" + id); if(el) el.addEventListener("input", runHold); });
     dest.addEventListener("change", runHold);
+    if(areaSel) areaSel.addEventListener("change", runHold);
+    if(addrSel) addrSel.addEventListener("change", runHold);
     $("#hcRun").addEventListener("click", function(){ runHold(); out0(); });
     function out0(){ var o = $("#hcOut"); if(o) o.scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "nearest"}); }
     window.addEventListener("eb:market", runHold);
@@ -1641,7 +1666,7 @@ table.lt{width:100%;min-width:820px;border-collapse:collapse}
       else if(/custom|duty|tax|clearance/.test(t)) action("Open landed cost & clearance", function(){ closeDesk(); activateTab("landed"); $("#quote").scrollIntoView({behavior: reduced ? "auto" : "smooth"}); });
       else if(/fba|amazon|3pl/.test(t)) action("Price an FBA lane", function(){ closeDesk(); R.fba.checked = true; activateTab("rate"); runRate(false); $("#quote").scrollIntoView({behavior: reduced ? "auto" : "smooth"}); });
       else if(/hold|stock|inventor|dropship|drop ship|per order|one by one|storage/.test(t)) action("Open the Hold & ship calculator", function(){ closeDesk(); $("#hold").scrollIntoView({behavior: reduced ? "auto" : "smooth"}); });
-      else if(/remote|rural|ranch|farm|alaska|hawaii|\bdas\b/.test(t)) action("Price a remote address", function(){ closeDesk(); activateTab("rate"); R.area.value = "rural"; runRate(false); $("#quote").scrollIntoView({behavior: reduced ? "auto" : "smooth"}); });
+      else if(/remote|rural|ranch|farm|alaska|hawaii|\bdas\b/.test(t)) action("Price a remote address", function(){ closeDesk(); activateTab("rate"); R.area.value = "rural"; R.addr.value = "res"; runRate(false); $("#quote").scrollIntoView({behavior: reduced ? "auto" : "smooth"}); });
       else if(/human|call|phone|email|talk|person|sales/.test(t)) action("eric@abccncb.com", function(){ location.href = "mailto:eric@abccncb.com"; });
     }, reduced ? 60 : 650);
   }

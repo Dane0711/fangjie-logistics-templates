@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fangjie — US delivery-area rate sheet (effective 21 Dec 2026)</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:'Archivo';font-style:normal;font-stretch:62% 125%;font-weight:100 900;font-display:swap;src:url('../fonts/archivonormal100900.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/jetbrainsmononormal400.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url('../fonts/jetbrainsmononormal500.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/jetbrainsmononormal700.woff2') format('woff2')}
+:root{--paper:#F3F3EE;--white:#fff;--ink:#0B0C0E;--ink2:#3A3D44;--grey:#6C7078;--line:#D6D6CD;--blue:#1E39F5;--ice:#E7EBFF;
+ --sans:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:A4;margin:0}
+html,body{background:#8b8d90}
+body{font:400 8.2pt/1.4 var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;margin:0 auto;background:var(--paper);padding:10mm 12mm 8mm;display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media print{html,body{background:none}.page{margin:0}}
+
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1.4pt solid var(--ink);padding-bottom:2.8mm}
+.brand{display:flex;gap:2.6mm;align-items:center}
+.fj{width:9mm;height:9mm;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font:800 11.5pt/1 var(--sans);letter-spacing:-.04em}
+.brand b{display:block;font:800 12pt/1 var(--sans);letter-spacing:.012em;font-stretch:112%}
+.brand span{display:block;font:500 5.8pt/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--grey);margin-top:1.2mm}
+.meta{text-align:right;font:500 5.8pt/1.7 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+.meta b{color:var(--ink);font-weight:700}
+
+/* title */
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:6mm;padding:4.2mm 0 3.6mm;align-items:end}
+.k{font:500 5.8pt/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:1.8mm;margin-bottom:2.2mm}
+.k i{width:2.2mm;height:2.2mm;background:var(--blue);display:block}
+h1{font:800 22pt/1 var(--sans);letter-spacing:-.025em;font-stretch:104%}
+h1 em{font-style:normal;color:var(--blue);display:block}
+.lede{font:500 7.5pt/1.48 var(--sans);color:var(--ink2);padding-left:4mm;border-left:1.2pt solid var(--ink)}
+.lede b{color:var(--ink)}
+
+/* table */
+.tbl{border:1pt solid var(--ink);background:var(--white)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font:500 5.6pt/1.15 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--ink);text-align:left;padding:1.9mm 2mm;vertical-align:bottom}
+th.r,td.r{text-align:right}
+th small{display:block;color:rgba(255,255,255,.62);font-size:5pt;letter-spacing:.09em;margin-top:.7mm}
+td{padding:1.55mm 2mm;border-top:.6pt solid var(--line);vertical-align:middle}
+tbody tr:first-child td{border-top:0}
+td.t{font:700 8pt/1.18 var(--sans);letter-spacing:-.005em}
+td.t small{display:block;font:500 5.6pt/1.25 var(--mono);letter-spacing:.03em;color:var(--grey);margin-top:.5mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.n{font:500 7.8pt/1.2 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n b{font-weight:700;font-size:9pt}
+td.n small{display:block;font-size:5.5pt;color:var(--grey);margin-top:.45mm;font-weight:400}
+tr.total td{background:var(--paper);border-top:1pt solid var(--ink)}
+tr.total td.t{font-size:7.4pt}
+.legend{display:flex;justify-content:space-between;gap:4mm;padding:1.6mm 2mm 0;font:500 5.5pt/1.4 var(--mono);letter-spacing:.04em;color:var(--grey)}
+.legend b{color:var(--ink);font-weight:500}
+.bar{display:flex;height:1.6mm;margin:1.1mm 2mm 2mm;gap:.4mm}
+.bar i{display:block;height:100%}
+
+/* two col band */
+.duo{display:grid;grid-template-columns:1.08fr .92fr;gap:4mm;margin-top:3.6mm}
+.box{border:1pt solid var(--ink);background:var(--white);padding:2.6mm 3mm 2.2mm}
+.box.dark{background:var(--ink);color:#fff}
+.box h3{font:500 5.6pt/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-bottom:1.8mm}
+.box.dark h3{color:#9DB0FF}
+.box p{font-size:7.1pt;line-height:1.48;color:var(--ink2)}
+.box.dark p{color:rgba(255,255,255,.76)}
+.box.dark p b{color:#fff}
+.formula{font:700 10pt/1.2 var(--mono);letter-spacing:-.02em;margin:1.3mm 0 1.5mm;color:#fff}
+.formula span{color:#9DB0FF}
+.ex{display:flex;justify-content:space-between;gap:3mm;border-top:.6pt solid var(--line);padding:1.35mm 0;font-size:7pt;line-height:1.3}
+.ex:first-child{border-top:0;padding-top:.2mm}
+.ex span{color:var(--ink2)}
+.ex b{font:600 7.2pt/1.3 var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ex b.hot{color:var(--blue)}
+
+/* pricing rules */
+.charge{margin-top:3.6mm;border:1pt solid var(--ink);background:var(--paper)}
+.charge-h{display:flex;justify-content:space-between;align-items:center;background:var(--blue);color:#fff;padding:1.7mm 3mm}
+.charge-h b{font:700 8.2pt/1.2 var(--sans);letter-spacing:-.01em}
+.charge-h span{font:500 5.6pt/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;opacity:.86}
+.steps{display:grid;grid-template-columns:repeat(3,1fr)}
+.step{padding:2.2mm 3mm 2.3mm;border-right:.8pt solid var(--ink)}
+.step:last-child{border-right:0}
+.step i{display:block;font:500 5.6pt/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-style:normal;margin-bottom:1.5mm}
+.step b{display:block;font:700 7.7pt/1.25 var(--sans);margin-bottom:1.1mm}
+.step p{font-size:6.8pt;line-height:1.46;color:var(--ink2)}
+.step code{font:600 6.8pt/1.4 var(--mono);color:var(--ink);background:var(--ice);padding:.2mm .8mm}
+.chk{border-top:1pt solid var(--ink);display:grid;grid-template-columns:repeat(4,1fr);background:var(--white)}
+.chk div{padding:1.8mm 3mm 2mm;border-right:.6pt solid var(--line);font-size:6.6pt;line-height:1.42;color:var(--ink2)}
+.chk div:last-child{border-right:0}
+.chk b{display:block;font:700 5.6pt/1 var(--mono);letter-spacing:.1em;color:var(--grey);text-transform:uppercase;margin-bottom:.9mm}
+
+/* footer */
+.foot{margin-top:auto;padding-top:2.6mm;border-top:1.2pt solid var(--ink);display:grid;grid-template-columns:1.55fr 1fr;gap:6mm;align-items:end}
+.src{font:500 5.4pt/1.58 var(--mono);letter-spacing:.015em;color:var(--grey)}
+.src b{color:var(--ink);font-weight:500}
+.contact{text-align:right}
+.contact b{display:block;font:800 9pt/1 var(--sans);letter-spacing:.01em}
+.contact span{display:block;font:500 5.7pt/1.65 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--grey);margin-top:.8mm}
+.contact a{color:var(--blue);text-decoration:none;border-bottom:.6pt solid var(--blue)}
+</style></style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <div class="brand">
+      <div class="fj">FJ</div>
+      <div><b>FANGJIE</b><span>Logistics Co., Ltd. · Shenzhen · Est. 2016</span></div>
+    </div>
+    <div class="meta">
+      <b>Rate sheet FJ-RATE-US-04</b><br>
+      Effective 21 Dec 2026 · list, USD per parcel<br>
+      Supersedes FJ-RATE-US-03 (21 Dec 2025)
+    </div>
+  </div>
+
+  <div class="hero">
+    <div>
+      <div class="k"><i></i>United States · delivery-area surcharges</div>
+      <h1>US delivery-area<br>rate sheet. <em>Per ZIP, per parcel.</em></h1>
+    </div>
+    <p class="lede">The carrier charges more to reach a ZIP off the main road, and it charges <b>per parcel</b> — never per kilogram. This is the full 2026 tariff as it applies from <b>21 December 2026</b>, the residential charge that stacks on top of it, and the caps we apply so a pallet never pays fifty-six parcel fees.</p>
+  </div>
+
+  <div class="tbl">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:29%">Tier</th>
+          <th class="r" style="width:12.5%">ZIP codes<small>21 Dec list</small></th>
+          <th class="r" style="width:12%">Business<small>per parcel</small></th>
+          <th class="r" style="width:19.5%">Home<small>area + residential</small></th>
+          <th class="r" style="width:9%">Days</th>
+          <th class="r" style="width:18%">Our sea cap<small>per shipment</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="t">No area fee<small>ZIP not on the list</small></td>
+          <td class="n r">not listed<small>~16,000 ZIPs</small></td>
+          <td class="n r"><b>$0.00</b></td>
+          <td class="n r"><b>$7.10</b><small>residential only</small></td>
+          <td class="n r">—</td>
+          <td class="n r">$95<small>metro home</small></td>
+        </tr>
+        <tr>
+          <td class="t">Delivery Area Surcharge<small>suburban · edge of metro</small></td>
+          <td class="n r"><b>7,609</b></td>
+          <td class="n r"><b>$4.90</b></td>
+          <td class="n r"><b>$14.25</b><small>$7.15 + $7.10</small></td>
+          <td class="n r">—</td>
+          <td class="n r">$120</td>
+        </tr>
+        <tr>
+          <td class="t">DAS Extended<small>small towns · rural routes</small></td>
+          <td class="n r"><b>11,870</b></td>
+          <td class="n r"><b>$6.20</b></td>
+          <td class="n r"><b>$16.75</b><small>$9.65 + $7.10</small></td>
+          <td class="n r">+0–1</td>
+          <td class="n r">$165</td>
+        </tr>
+        <tr>
+          <td class="t">Remote Area · 48 states<small>no daily courier stop</small></td>
+          <td class="n r"><b>6,009</b><small>was 3,591</small></td>
+          <td class="n r"><b>$18.00</b></td>
+          <td class="n r"><b>$25.10</b><small>$18.00 + $7.10</small></td>
+          <td class="n r">+1–3</td>
+          <td class="n r">$295</td>
+        </tr>
+        <tr>
+          <td class="t">Alaska remote<small>outside the 48 states</small></td>
+          <td class="n r"><b>219</b></td>
+          <td class="n r"><b>$49.75</b></td>
+          <td class="n r"><b>$56.85</b><small>$49.75 + $7.10</small></td>
+          <td class="n r">+2–4</td>
+          <td class="n r">per parcel</td>
+        </tr>
+        <tr>
+          <td class="t">Hawaii remote<small>outside the 48 states</small></td>
+          <td class="n r"><b>68</b></td>
+          <td class="n r"><b>$18.00</b></td>
+          <td class="n r"><b>$25.10</b><small>$18.00 + $7.10</small></td>
+          <td class="n r">+2–4</td>
+          <td class="n r">per parcel</td>
+        </tr>
+        <tr class="total">
+          <td class="t">All listed ZIP codes</td>
+          <td class="n r"><b>25,775</b></td>
+          <td class="n r" colspan="4" style="white-space:normal;font:500 6.6pt/1.35 var(--mono);color:var(--grey)">Residential delivery $7.10 ground · $7.60 air &nbsp;·&nbsp; Fuel: weekly index on freight and on each accessorial, quoted on top</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="legend">
+        <span><b>ZIP distribution</b> &nbsp; 7,609 standard · 11,870 Extended · 6,009 Remote · 219 AK · 68 HI</span>
+        <span>Remote tier <b>+67.3%</b> on 21 Dec 2026</span>
+      </div>
+      <div class="bar"><i style="width:29.5%;background:#1E39F5"></i><i style="width:46.1%;background:#1E39F5"></i><i style="width:23.3%;background:#9DB0FF"></i><i style="width:.85%;background:#0B0C0E"></i><i style="width:.26%;background:#0B0C0E"></i></div>
+  </div>
+
+  <div class="duo">
+    <div class="box">
+      <h3>Worked examples · what it adds</h3>
+      <div class="rows">
+        <div class="ex"><span>100 kg / 0.6 CBM → 7 parcels. Home, rural ZIP</span><b class="hot">+$117.25</b></div>
+        <div class="ex"><span>Same box, business address in that ZIP</span><b>+$43.40</b></div>
+        <div class="ex"><span>Same box, home in Alaska</span><b class="hot">+$401.45</b></div>
+        <div class="ex"><span>5 CBM pallet → 56 parcels, very remote, business</span><b>56 × $18 = $1,008</b></div>
+        <div class="ex"><span>Same pallet on sea freight — our cap applies</span><b class="hot">+$295</b></div>
+        <div class="ex"><span>Same pallet to a remote home, on sea</span><b class="hot">+$295</b></div>
+      </div>
+    </div>
+    <div class="box dark">
+      <h3>How to charge it at your checkout</h3>
+      <p>Count the parcels, price the tier. The home column is what a DTC order pays; the business column is what a wholesale or 3PL delivery pays. <b>Never average it into a flat rate</b> — that is how everyone in Manhattan ends up paying for the ranch in West Texas.</p>
+      <div class="formula">charge = <span>parcels</span> × <span>tier</span></div>
+      <p>One unit per parcel: an order ships in one box, so charge the home column once. Multi-box orders pay once per box. If you absorb fees under a threshold, absorb them at the tier — not across the catalogue.</p>
+    </div>
+  </div>
+
+  <div class="charge">
+    <div class="charge-h"><b>Pricing rules we hold ourselves to</b><span>In every quote, before you book</span></div>
+    <div class="steps">
+      <div class="step"><i>01 · Count</i><b>Parcels, not kilos</b><p><code>parcels = ceil( max( kg ÷ 30 , CBM ÷ 0.09 ) )</code> — estimated from chargeable weight and volume. Air finishes as parcels, so every one pays the fee. Sea freight is capped at our truck-stop rate.</p></div>
+      <div class="step"><i>02 · Stack</i><b>Area fee + residential</b><p>The area surcharge and the residential delivery charge are separate lines on the carrier invoice. A home in an Extended ZIP pays both: $9.65 + $7.10 = $16.75. A business in the same ZIP pays $6.20.</p></div>
+      <div class="step"><i>03 · Verify</i><b>The list at booking, not last year's</b><p>Every address is checked against the carrier's surcharge file in force on the ship date. If a ZIP moved tier, you see the new number before the label is printed — never on an invoice weeks later.</p></div>
+    </div>
+    <div class="chk">
+      <div><b>2,418 ZIPs re-tiered</b>Remote grew from 3,591 to 6,009 in the 48 states on 21 Dec 2026. Nearly all of the movers came up from Extended.</div>
+      <div><b>Pass-through, not markup</b>We buy at a contract discount and pass the accessorial through at cost. Our margin sits in the linehaul.</div>
+      <div><b>Sea caps</b>$95 metro home · $120 DAS · $165 rural · $295 remote, per shipment. Alaska and Hawaii stay per parcel.</div>
+      <div><b>Need the ZIP list?</b>We supply the tier for any ZIP your checkout needs, and a per-order feed for Shopify, Woo or custom carts.</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="src"><b>Sources.</b> UPS Area Surcharge ZIP Codes workbook and 2027 Rate and Service Guide, effective 21 Dec 2026 (list rates before fuel and before contract discount; ground residential $7.10, air $7.60). ZIP counts and tier movements as published in the 21 Dec 2026 listing: 25,775 ZIP codes in total, Remote 48 states 3,591 → 6,009, Alaska 219 and Hawaii 68 unchanged. FedEx runs on its own calendar (next list 4 Jan 2027) — Fangjie quotes UPS. Caps and lead days are Fangjie's own. Rates are indicative until confirmed on the booking.</div>
+    <div class="contact">
+      <b>Fangjie Logistics Co., Ltd.</b>
+      <span>NVOCC · FMC OTI bond · IATA CASS · AEO · ISO 9001</span>
+      <span><a href="mailto:eric@abccncb.com">eric@abccncb.com</a> · +86 755 0000 0000</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
