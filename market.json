@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-12-31T05:56:22Z",
+  "fetched": "2026-12-31T14:30:10Z",
   "currency": "USD",
   "note": "Public container benchmarks. FBX (Freightos Baltic Index, in cooperation with the Baltic Exchange) is published daily at 14:00 UTC; Drewry WCI is published weekly on Thursdays. Ocean rates on this site re-base to these prints; air rates stay firm.",
   "base": {
@@ -64,9 +64,9 @@
     }
   },
   "wci": {
-    "value": 4609,
-    "change": 6,
-    "asOf": "17 Dec 2026",
+    "value": 4924,
+    "change": -7,
+    "asOf": "31 Dec 2026",
     "lanes": [
       [
         "Shanghai–Rotterdam",
@@ -101,7 +101,7 @@
       "id": "wci",
       "name": "Drewry World Container Index",
       "url": "https://www.drewry.co.uk/wci",
-      "asOf": "17 Dec 2026"
+      "asOf": "31 Dec 2026"
     }
   ]
 }
