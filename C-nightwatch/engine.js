@@ -72,11 +72,16 @@
     return d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
   };
   EB.loadMarket = function (url) {
-    url = url || "../market.json";
     if (!window.fetch) return Promise.resolve(EB.MARKET);
-    return fetch(url + "?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
+    var candidates = url ? [url] : ["./market.json", "../market.json"];
+    function tryNext(i) {
+      if (i >= candidates.length) { window.dispatchEvent(new CustomEvent("eb:market")); return EB.MARKET; }
+      return fetch(candidates[i] + "?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { return d && d.fbx ? d : tryNext(i + 1); })
+        .catch(function () { return tryNext(i + 1); });
+    }
+    return tryNext(0).then(function (d) {
         if (d && d.fbx) {
           EB.MARKET.fbx = d.fbx;
           if (d.wci) EB.MARKET.wci = d.wci;

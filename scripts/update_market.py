@@ -16,6 +16,7 @@ import argparse
 import datetime as dt
 import io
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -129,6 +130,14 @@ def main():
     with io.open(a.file, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
         f.write("\n")
+    # each template folder is also published on its own, so it carries its own copy
+    root = os.path.dirname(os.path.abspath(a.file))
+    for d in ("A-editorial", "B-terminal", "C-nightwatch"):
+        p = os.path.join(root, d, "market.json")
+        if os.path.isdir(os.path.dirname(p)):
+            with io.open(p, "w", encoding="utf-8", newline="\n") as f:
+                json.dump(out, f, ensure_ascii=False, indent=2)
+                f.write("\n")
     return 0
 
 
