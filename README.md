@@ -72,3 +72,17 @@ scripts/update_market.py   FBX + WCI fetcher
 shared/engine.js           master copy of engine.js (copied into each template)
 thumbs/                    chooser thumbnails
 ```
+
+## Live links (each template is published on its own)
+
+| Direction | Standalone link (includes access code - share the whole URL) | QR |
+|---|---|---|
+| A - Editorial | https://fangjie-editorial.app.workbuddy.host/?sharecode=TZQBHWMQSL | `thumbs/qr-A.png` |
+| B - Terminal | https://fangjie-terminal.app.workbuddy.host/?sharecode=BDMOSKS4CY | `thumbs/qr-B.png` |
+| C - Nightwatch | https://fangjie-nightwatch.app.workbuddy.host/?sharecode=ZFPRRSY622 | `thumbs/qr-C.png` |
+
+- All three together on one card: `thumbs/qr-sheet.png` (each QR encodes the full link with its sharecode).
+- Opening a `*.app.workbuddy.host` link without `?sharecode=...` returns 403 - always share the full URL.
+- Each template folder carries its own `market.json`, so it works standalone. `scripts/update_market.py` refreshes the root copy and mirrors it into all three folders.
+- GitHub mirror (source + Pages): https://github.com/Dane0711/fangjie-logistics-templates
+
