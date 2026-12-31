@@ -1,0 +1,269 @@
+/* FANGJIE — shared demo data & rate logic (indicative pricing for template use) */
+(function () {
+  const EB = {};
+
+  EB.ORIGINS = ["Shenzhen", "Dongguan", "Guangzhou", "Foshan", "Yiwu", "Ningbo", "Shanghai", "Hangzhou", "Xiamen", "Qingdao"];
+
+  EB.CARGO = [
+    { id: "apparel", name: "Apparel & textiles", airAdd: 0, note: "Duty-free or low-duty lanes available under GSP where applicable" },
+    { id: "ecommerce", name: "E-commerce goods", airAdd: 0, note: "FBA / 3PL ready, carton-level labels" },
+    { id: "electronics", name: "Electronics", airAdd: 0.25, note: "Battery screening and MSDS check included" },
+    { id: "home", name: "Home & furniture", airAdd: 0.05, note: "Oversize handling and liftgate delivery available" },
+    { id: "beauty", name: "Beauty & cosmetics", airAdd: 0.1, note: "FDA / CPNP documentation support" },
+    { id: "auto", name: "Auto parts", airAdd: 0.1, note: "DOT / ECE compliance notes on request" },
+    { id: "machinery", name: "Machinery & industrial", airAdd: 0.15, note: "Fumigation and crating coordination" },
+    { id: "general", name: "General cargo", airAdd: 0, note: "Standard commercial clearance" }
+  ];
+
+  /* rate = USD/kg (air) or USD per CBM (ocean). days = door-to-door business days. */
+  EB.ZONES = {
+    US: { name: "United States", region: "Americas", port: "Los Angeles / Long Beach", air: [6.40, 6, 9], saver: [4.95, 10, 13], lcl: [330, 28, 36], clx: [520, 18, 25], fcl: [1850, 2650, 14, 18], note: "U.S. import bond, ISF and CBP entry handled in-house." },
+    CA: { name: "Canada", region: "Americas", port: "Vancouver / Prince Rupert", air: [6.75, 7, 10], saver: [5.20, 11, 14], lcl: [345, 30, 38], clx: [540, 20, 27], fcl: [2100, 2950, 16, 20], note: "CARM-bound filings and CBSA release included." },
+    MX: { name: "Mexico", region: "Americas", port: "Manzanillo / Lázaro Cárdenas", air: [6.95, 7, 10], saver: [5.40, 11, 14], lcl: [355, 30, 38], clx: null, fcl: [1950, 2800, 22, 28], note: "NOM compliance checks coordinated with local broker." },
+    BR: { name: "Brazil", region: "Americas", port: "Santos", air: [8.60, 9, 12], saver: [6.70, 13, 16], lcl: [430, 36, 46], clx: null, fcl: [2450, 3400, 32, 40], note: "Radar / Siscomex clearance via licensed partner." },
+    GB: { name: "United Kingdom", region: "Europe", port: "Felixstowe / Southampton", air: [6.90, 6, 9], saver: [5.35, 10, 13], lcl: [360, 30, 38], clx: null, fcl: [1750, 2500, 26, 32], note: "CDS declarations and UKCA guidance included." },
+    DE: { name: "Germany", region: "Europe", port: "Hamburg / Duisburg", air: [7.15, 7, 10], saver: [5.55, 11, 14], lcl: [375, 32, 40], clx: null, fcl: [1900, 2700, 28, 34], note: "ATLAS release, EORI and import VAT handled." },
+    FR: { name: "France", region: "Europe", port: "Le Havre / Marseille", air: [7.30, 7, 10], saver: [5.65, 11, 14], lcl: [385, 33, 41], clx: null, fcl: [1950, 2750, 29, 35], note: "Delta-G / ICS2 filings included." },
+    NL: { name: "Netherlands", region: "Europe", port: "Rotterdam", air: [7.20, 7, 10], saver: [5.60, 11, 14], lcl: [380, 32, 40], clx: null, fcl: [1900, 2650, 28, 34], note: "Rotterdam bonded transit and EU release." },
+    IT: { name: "Italy", region: "Europe", port: "Genoa / La Spezia", air: [7.45, 8, 11], saver: [5.75, 12, 15], lcl: [395, 34, 42], clx: null, fcl: [2050, 2850, 30, 36], note: "AIDA customs filing and delivery to warehouse." },
+    ES: { name: "Spain", region: "Europe", port: "Valencia / Barcelona", air: [7.40, 8, 11], saver: [5.70, 12, 15], lcl: [390, 34, 42], clx: null, fcl: [2000, 2800, 30, 36], note: "Import VAT deferment available for registered importers." },
+    AU: { name: "Australia", region: "Asia-Pacific", port: "Sydney / Melbourne", air: [5.85, 5, 8], saver: [4.55, 9, 12], lcl: [295, 22, 30], clx: null, fcl: [1450, 2100, 18, 24], note: "AFS lodging, ABF entry and GST handled." },
+    NZ: { name: "New Zealand", region: "Asia-Pacific", port: "Auckland / Tauranga", air: [6.20, 6, 9], saver: [4.85, 10, 13], lcl: [315, 26, 34], clx: null, fcl: [1650, 2350, 22, 28], note: "MPI biosecurity screening and customs entry." },
+    JP: { name: "Japan", region: "Asia-Pacific", port: "Tokyo / Osaka", air: [4.20, 3, 5], saver: [3.30, 6, 8], lcl: [210, 12, 18], clx: null, fcl: [780, 1150, 9, 13], note: "JIS guidance and NACCS clearance included." },
+    KR: { name: "South Korea", region: "Asia-Pacific", port: "Busan / Incheon", air: [4.10, 3, 5], saver: [3.20, 6, 8], lcl: [205, 11, 17], clx: null, fcl: [760, 1100, 8, 12], note: "KC certification routing and UNIPASS entry." },
+    SG: { name: "Singapore", region: "Asia-Pacific", port: "Singapore", air: [3.90, 3, 5], saver: [3.05, 5, 7], lcl: [185, 9, 14], clx: null, fcl: [620, 900, 7, 10], note: "GST and TradeNet permits handled." },
+    AE: { name: "United Arab Emirates", region: "Middle East", port: "Jebel Ali", air: [4.95, 4, 7], saver: [3.85, 7, 10], lcl: [250, 18, 25], clx: null, fcl: [1050, 1550, 14, 19], note: "Dubai Customs / MOIAT pre-approval support." },
+    SA: { name: "Saudi Arabia", region: "Middle East", port: "Jeddah / Dammam", air: [5.60, 5, 8], saver: [4.35, 8, 11], lcl: [280, 22, 30], clx: null, fcl: [1250, 1800, 17, 23], note: "SABER / SFDA documentation coordinated." }
+  };
+
+  EB.REGIONS = ["All", "Americas", "Europe", "Asia-Pacific", "Middle East"];
+  EB.FX_NOTE = "Indicative all-in pricing in USD for general cargo. Final rate confirmed on booking.";
+  EB.FIXED = { air: 45, lcl: 55, fbaAir: 0.25, fbaLcl: 18, freeCover: 20000, coverRate: 0.0045 };
+
+  /* ---------- Live market benchmarks (public data, refreshed by /scripts/update_market.py) ---------- */
+  EB.IDX = { US: "FBX01", CA: "FBX01", MX: "FBX01", GB: "FBX11", DE: "FBX11", FR: "FBX11", NL: "FBX11", IT: "FBX13", ES: "FBX13", AE: "FBX13", SA: "FBX13" };
+  EB.MARKET = {
+    fetched: "2026-12-31T06:00:00Z",
+    live: false,
+    base: { FBX: 3775, FBX01: 7393, FBX03: 9111, FBX11: 4763, FBX13: 7446 },
+    fbx: {
+      FBX: { v: 3775, c: 5.34 }, FBX01: { v: 7393, c: 8.55 }, FBX02: { v: 354, c: 3.69 }, FBX03: { v: 9111, c: 5.74 },
+      FBX04: { v: 496, c: 0.24 }, FBX11: { v: 4763, c: 5.92 }, FBX12: { v: 345, c: -26.47 }, FBX13: { v: 7446, c: 1.84 },
+      FBX14: { v: 354, c: -18.4 }, FBX21: { v: 996, c: 9.53 }, FBX22: { v: 3188, c: 17.76 }, FBX24: { v: 1127, c: -4.3 }, FBX26: { v: 2244, c: 1.3 }
+    },
+    wci: { value: 4609, change: 6, asOf: "17 Dec 2026", lanes: [["Shanghai–Rotterdam", 4869, 15], ["Shanghai–Genoa", 6670, 15], ["Shanghai–Los Angeles", 6316, -3], ["Shanghai–New York", 7660, 4]] },
+    sources: [
+      { id: "fbx", name: "Freightos Baltic Index", url: "https://fbx.freightos.com/", asOf: "31 Dec 2026" },
+      { id: "wci", name: "Drewry World Container Index", url: "https://www.drewry.co.uk/wci", asOf: "17 Dec 2026" }
+    ]
+  };
+  EB.FBX_LABEL = { FBX: "Global composite", FBX01: "China → US West Coast", FBX02: "US West Coast → China", FBX03: "China → US East Coast", FBX04: "US East Coast → China", FBX11: "China → North Europe", FBX12: "North Europe → China", FBX13: "China → Mediterranean", FBX14: "Mediterranean → China", FBX21: "US East Coast → North Europe", FBX22: "North Europe → US East Coast", FBX24: "Europe → South America East", FBX26: "Europe → South America West" };
+  EB.ticker = function (dest) {
+    const code = EB.IDX[dest] || "FBX";
+    const cur = EB.MARKET.fbx[code] || EB.MARKET.fbx.FBX;
+    const base = EB.MARKET.base[code] || EB.MARKET.base.FBX;
+    const f = Math.max(0.82, Math.min(1.3, cur.v / base));
+    return { code: code, value: cur.v, change: cur.c, base: base, factor: f };
+  };
+  EB.pct = function (n) { return (n > 0 ? "+" : "") + (Math.round(n * 10) / 10).toFixed(1) + "%"; };
+  EB.marketTime = function () {
+    const d = new Date(EB.MARKET.fetched);
+    if (isNaN(d.getTime())) return EB.MARKET.fetched || "";
+    return d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  };
+  EB.loadMarket = function (url) {
+    url = url || "../market.json";
+    if (!window.fetch) return Promise.resolve(EB.MARKET);
+    return fetch(url + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.fbx) {
+          EB.MARKET.fbx = d.fbx;
+          if (d.wci) EB.MARKET.wci = d.wci;
+          if (d.base) EB.MARKET.base = d.base;
+          if (d.fetched) EB.MARKET.fetched = d.fetched;
+          if (d.sources) EB.MARKET.sources = d.sources;
+          EB.MARKET.live = true;
+        }
+        window.dispatchEvent(new CustomEvent("eb:market"));
+        return EB.MARKET;
+      })
+      .catch(function () { window.dispatchEvent(new CustomEvent("eb:market")); return EB.MARKET; });
+  };
+
+  EB.money = function (n) {
+    return "$" + Math.round(n).toLocaleString("en-US");
+  };
+  EB.perKg = function (n) {
+    return "$" + n.toFixed(2) + "/kg";
+  };
+
+  EB.computeQuote = function (input) {
+    const z = EB.ZONES[input.dest] || EB.ZONES.US;
+    const cargo = EB.CARGO.find(function (c) { return c.id === input.cargo; }) || EB.CARGO[0];
+    const weight = Math.max(1, Number(input.weight) || 100);
+    const cbm = Math.max(0.02, Number(input.cbm) || 0.6);
+    const fba = !!input.fba;
+    const value = Math.max(0, Number(input.insurance) || 0);
+    const cover = value > EB.FIXED.freeCover ? (value - EB.FIXED.freeCover) * EB.FIXED.coverRate : 0;
+    const airW = Math.max(weight, cbm * 167);
+    const idx = EB.ticker(input.dest);
+    const options = [];
+
+    function add(o) {
+      if (o.mode === "ocean") {
+        o.price = o.price * idx.factor;
+        o.breakdown.splice(o.breakdown.length - 1, 0, ["Ocean index " + idx.code + " · $" + idx.value.toLocaleString("en-US") + " (" + EB.pct(idx.change) + " w/w)", "×" + idx.factor.toFixed(3)]);
+        o.tags.push("Index-linked · " + idx.code);
+      }
+      if (fba) { o.price += o.mode === "air" ? airW * EB.FIXED.fbaAir : cbm * EB.FIXED.fbaLcl; o.days[1] += 2; o.tags.push("FBA prep"); }
+      o.price += cover;
+      o.price = Math.max(45, Math.round(o.price));
+      o.eta = EB.addDays(new Date(), o.days[1]);
+      options.push(o);
+    }
+
+    add({
+      id: "air-express", mode: "air", name: "Air Express", sub: "Priority uplift · next available flight", icon: "air",
+      price: airW * (z.air[0] + cargo.airAdd) + EB.FIXED.air, days: [z.air[1], z.air[2]], badge: "Fastest",
+      tags: ["Door to door", "Tax & duty excluded"], basis: "Chargeable " + Math.round(airW) + " kg",
+      breakdown: [
+        ["Air freight · " + Math.round(airW) + " kg × $" + (z.air[0] + cargo.airAdd).toFixed(2), EB.money(airW * (z.air[0] + cargo.airAdd))],
+        ["Pickup, export clearance & origin handling", EB.money(EB.FIXED.air)],
+        ["Cargo cover (included up to $20,000)", cover > 0 ? EB.money(cover) : "Included"]
+      ]
+    });
+
+    add({
+      id: "air-saver", mode: "air", name: "Air Saver", sub: "Consolidated uplift · 2–3 days slower", icon: "air",
+      price: airW * (z.saver[0] + cargo.airAdd * 0.8) + EB.FIXED.air, days: [z.saver[1], z.saver[2]], badge: "Best value",
+      tags: ["Door to door", "Tax & duty excluded"], basis: "Chargeable " + Math.round(airW) + " kg",
+      breakdown: [
+        ["Consolidated air · " + Math.round(airW) + " kg × $" + (z.saver[0] + cargo.airAdd * 0.8).toFixed(2), EB.money(airW * (z.saver[0] + cargo.airAdd * 0.8))],
+        ["Pickup, export clearance & origin handling", EB.money(EB.FIXED.air)],
+        ["Cargo cover (included up to $20,000)", cover > 0 ? EB.money(cover) : "Included"]
+      ]
+    });
+
+    const lclW = Math.max(cbm, weight / 1000, 0.3);
+    add({
+      id: "ocean-lcl", mode: "ocean", name: "Ocean LCL", sub: "Weekly consolidation · duties included", icon: "ocean",
+      price: lclW * z.lcl[0] + EB.FIXED.lcl, days: [z.lcl[1], z.lcl[2]], badge: "Lowest cost",
+      tags: ["Door to door", "DDP · tax & duty included"], basis: lclW.toFixed(2) + " CBM billable",
+      breakdown: [
+        ["Ocean LCL · " + lclW.toFixed(2) + " CBM × $" + z.lcl[0], EB.money(lclW * z.lcl[0])],
+        ["Documentation, export clearance & destination fees", EB.money(EB.FIXED.lcl)],
+        ["Import duties & taxes (DDP estimate)", "Included"],
+        ["Cargo cover (included up to $20,000)", cover > 0 ? EB.money(cover) : "Included"]
+      ]
+    });
+
+    if (z.clx && cbm >= 1.2) {
+      const clxW = Math.max(cbm, weight / 1000, 2);
+      add({
+        id: "ocean-express", mode: "ocean", name: "Ocean Express", sub: "Priority vessel · expedited terminal", icon: "ocean",
+        price: clxW * z.clx[0] + EB.FIXED.lcl, days: [z.clx[1], z.clx[2]], badge: "Faster sea",
+        tags: ["Door to door", "DDP · tax & duty included"], basis: clxW.toFixed(2) + " CBM billable (min 2)",
+        breakdown: [
+          ["Expedited LCL · " + clxW.toFixed(2) + " CBM × $" + z.clx[0], EB.money(clxW * z.clx[0])],
+          ["Documentation, export clearance & priority handling", EB.money(EB.FIXED.lcl)],
+          ["Import duties & taxes (DDP estimate)", "Included"],
+          ["Cargo cover (included up to $20,000)", cover > 0 ? EB.money(cover) : "Included"]
+        ]
+      });
+    }
+
+    const rec = weight < 250 && cbm < 1.4 ? "air-saver" : (z.clx && cbm >= 1.6 ? "ocean-express" : "ocean-lcl");
+    options.forEach(function (o) { if (o.id === rec) o.badge = "Recommended"; });
+    return { zone: z, cargo: cargo, options: options, cbm: cbm, weight: weight, airW: airW, cover: cover, idx: idx, ref: "EB-" + Math.random().toString(36).slice(2, 6).toUpperCase() };
+  };
+
+  EB.addDays = function (d, n) {
+    const x = new Date(d.getTime());
+    let left = n;
+    while (left > 0) { x.setDate(x.getDate() + 1); const w = x.getDay(); if (w !== 0 && w !== 6) left--; }
+    return x;
+  };
+  EB.fmtDate = function (d, long) {
+    const opt = long ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" };
+    return d.toLocaleDateString("en-US", opt);
+  };
+
+  /* ---------- Tracking demo records ---------- */
+  EB.TRACKS = {
+    "EB-8841-2057-CN": {
+      id: "EB-8841-2057-CN", mode: "Ocean Express · CLX", route: "Shenzhen → Los Angeles → Ontario, CA",
+      status: "At sea — on schedule", tone: "transit", pct: 62, eta: "Jan 08, 2027", etaNote: "Committed door delivery",
+      meta: [["Vessel", "MAERSK SENTOSA 445E"], ["Container", "EBSU 482917-6"], ["B/L", "EBL-SZXLAX-2057"], ["Pieces", "148 cartons · 4.2 CBM"]],
+      steps: [
+        { label: "Booking confirmed", place: "Shenzhen", date: "Dec 17 · 18:40", state: "done" },
+        { label: "Picked up from supplier", place: "Dongguan", date: "Dec 18 · 14:10", state: "done" },
+        { label: "Export cleared", place: "Yantian Terminal", date: "Dec 19 · 09:25", state: "done" },
+        { label: "Loaded & departed", place: "Yantian, Shenzhen", date: "Dec 20 · 23:55", state: "done" },
+        { label: "In transit", place: "Pacific Ocean", date: "Day 11 of 17", state: "current", note: "On schedule. Next update at arrival pilot station." },
+        { label: "Import clearance & delivery", place: "Los Angeles → Ontario, CA", date: "Est. Jan 06 – 08", state: "todo" }
+      ]
+    },
+    "EB-5502-9918-AIR": {
+      id: "EB-5502-9918-AIR", mode: "Air Express", route: "Shenzhen → London Heathrow → Manchester",
+      status: "In import customs clearance", tone: "progress", pct: 72, eta: "Jan 02, 2027", etaNote: "Committed door delivery",
+      meta: [["AWB", "784-5520 9918"], ["Flight", "CX2554 · SZX–LHR"], ["Pieces", "14 cartons · 312 kg chargeable"], ["Entry", "CDS pre-lodged"]],
+      steps: [
+        { label: "Booking confirmed", place: "Shenzhen", date: "Dec 28 · 10:15", state: "done" },
+        { label: "Picked up from supplier", place: "Bao'an, Shenzhen", date: "Dec 28 · 16:05", state: "done" },
+        { label: "Export cleared & departed", place: "Shenzhen Bao'an (SZX)", date: "Dec 29 · 01:40", state: "done" },
+        { label: "Arrived destination hub", place: "London Heathrow (LHR)", date: "Dec 30 · 06:20", state: "done" },
+        { label: "Import customs clearance", place: "LHR · CDS", date: "In progress", state: "current", note: "Declaration accepted. Release expected within 24 hours." },
+        { label: "Out for delivery", place: "Manchester", date: "Est. Jan 01", state: "todo" },
+        { label: "Delivered", place: "Manchester M17", date: "Est. Jan 02", state: "todo" }
+      ]
+    },
+    "EB-1207-6640-EUR": {
+      id: "EB-1207-6640-EUR", mode: "Ocean LCL · DDP", route: "Yiwu → Ningbo → Rotterdam → Berlin",
+      status: "Out for delivery", tone: "delivery", pct: 93, eta: "Today, 17:30", etaNote: "Last mile within window",
+      meta: [["B/L", "EBL-NGBRTM-1207"], ["Container", "EBSU 771204-3"], ["Pieces", "4 pallets · 6.8 CBM"], ["Delivery window", "Dec 31 · 14:00–18:00"]],
+      steps: [
+        { label: "Booking confirmed", place: "Yiwu", date: "Dec 02 · 09:10", state: "done" },
+        { label: "Picked up from 3 suppliers", place: "Yiwu consolidation hub", date: "Dec 03 · 17:40", state: "done" },
+        { label: "Loaded & departed", place: "Ningbo Beilun", date: "Dec 06 · 22:10", state: "done" },
+        { label: "Arrived Rotterdam", place: "Rotterdam — Maasvlakte", date: "Dec 29 · 05:30", state: "done" },
+        { label: "Import cleared & released", place: "Rotterdam", date: "Dec 30 · 11:45", state: "done" },
+        { label: "Out for delivery", place: "Berlin & Brandenburg route", date: "Today · 08:00", state: "current", note: "On vehicle EB-14. Driver will call 30 minutes before arrival." },
+        { label: "Delivered", place: "Berlin 12099", date: "Est. today · 17:30", state: "todo" }
+      ]
+    }
+  };
+  EB.TRACK_SAMPLES = Object.keys(EB.TRACKS);
+  EB.getTrack = function (code) {
+    if (!code) return null;
+    const key = String(code).trim().toUpperCase().replace(/\s+/g, "");
+    return EB.TRACKS[key] || null;
+  };
+
+  /* ---------- Desk (concierge chat) scripted answers ---------- */
+  EB.DESK = [
+    { k: ["rate", "price", "quote", "cost", "how much", "cheap", "rate"], a: "Rates are live on this page. Tell me the destination country, weight and cartons in the quote form and you will see firm door-to-door pricing in about 20 seconds — air, sea and FBA options side by side.", chip: "Open quote" },
+    { k: ["track", "where", "status", "container", "awb", "b/l"], a: "I can pull up any shipment. Open the tracking view and enter your Fangjie number (it looks like EB-8841-2057-CN). Want to see a live example? Tap below.", chip: "Track a sample" },
+    { k: ["custom", "duty", "duties", "tax", "hs", "tariff", "clearance", "bond"], a: "Yes — we clear both ends. Our brokers handle export filings in China, U.S. bond and ISF, UK CDS, EU ICS2 and more. HS classification and landed-cost checks are prepared before your cargo moves, and sea DDP quotes include duties and taxes.", chip: "See clearance" },
+    { k: ["fba", "amazon", "warehouse", "3pl", "shopify"], a: "We deliver straight to Amazon FBA, Walmart, Shopify 3PLs and private warehouses — appointment booking, pallet labelling and floor-loaded or palletised delivery included.", chip: "FBA lane" },
+    { k: ["consolidat", "supplier", "factory", "pickup", "pick up", "multiple"], a: "One shipment, many factories: no problem. We collect from each supplier, inspect and consolidate at our Shenzhen or Yiwu hub (30 days free storage) and ship as one." },
+    { k: ["insurance", "cover", "damage", "lost"], a: "Every door-to-door booking includes cargo cover up to US$20,000 at no cost. Higher value? Add the declared value in the quote form and we price the top-up at 0.45% of the insured amount." },
+    { k: ["late", "delay", "guarantee", "refund", "on time"], a: "Our On-Time Pledge: if door delivery lands more than 5 business days past the committed date, we refund 25% of the freight; more than 10 days, 100%. It is written into your booking confirmation." },
+    { k: ["human", "call", "phone", "email", "talk", "person", "sales", "wechat", "whatsapp"], a: "Of course. Our team in Shenzhen answers in under 2 minutes on WhatsApp and live line, 24/6 — or leave your address and a lane specialist will reply by email within 2 business hours.", chip: "Contact options" },
+    { k: ["hello", "hi", "hey", "good morning", "good afternoon"], a: "Hello — welcome to Fangjie. Ask me about rates, tracking, customs, FBA or consolidation. Or start with a quote and I will walk you through the options." },
+    { k: ["china", "origin", "yiwu", "guangzhou", "shenzhen", "ningbo"], a: "We pick up across China: Shenzhen, Dongguan, Guangzhou, Foshan, Yiwu, Ningbo, Shanghai, Hangzhou, Xiamen and Qingdao — plus inland pickups arranged on request." }
+  ];
+  EB.deskReply = function (text) {
+    const t = String(text || "").toLowerCase();
+    let best = null, score = 0;
+    EB.DESK.forEach(function (r) {
+      let s = 0;
+      r.k.forEach(function (k) { if (t.indexOf(k) !== -1) s += k.length; });
+      if (s > score) { score = s; best = r; }
+    });
+    if (best) return { text: best.a, chip: best.chip || null };
+    return { text: "Good question. A lane specialist can answer that precisely — share your route and cargo, or pick one of the quick topics below.", chip: null };
+  };
+
+  window.EB = EB;
+})();

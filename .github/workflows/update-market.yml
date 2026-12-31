@@ -1,0 +1,31 @@
+name: Refresh freight market index
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # every 6 hours (FBX prints daily 14:00 UTC, WCI weekly on Thursdays)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pull FBX and Drewry WCI from public pages
+        run: python scripts/update_market.py --file market.json
+      - name: Commit if the index moved
+        run: |
+          if git diff --quiet -- market.json; then
+            echo "No change - nothing to commit."
+            exit 0
+          fi
+          git config user.name "fangjie-market-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add market.json
+          git commit -m "chore(market): refresh FBX / WCI index [skip ci]"
+          git push

@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fangjie Terminal — China to your door, priced in 20 seconds.</title>
+<meta name="description" content="Instant door-to-door air and ocean freight from China. Firm rates, landed cost, container load plans and customs clearance in one terminal.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%231E39F5'/%3E%3Cpath d='M8 13h18M8 20h14M8 27h18M26 13l6 7-6 7' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{
+  --paper:#F3F3EE; --white:#FFFFFF; --ink:#0B0C0E; --ink-2:#3A3D44; --grey:#6C7078; --line:#D6D6CD; --line-2:#E9E9E3;
+  --blue:#1E39F5; --blue-deep:#1326B8; --ice:#E7EBFF; --green:#0E8A4F; --amber:#B45309; --red:#C2321B;
+  --sans:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --pad:clamp(16px,3.4vw,54px); --max:1380px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:86px;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+::selection{background:var(--blue);color:#fff}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 22px;background:var(--ink);color:#fff;font:700 13px/1 var(--sans);letter-spacing:.01em;border:1px solid var(--ink);transition:background .2s,color .2s,border-color .2s,transform .2s;white-space:nowrap}
+.btn:hover{background:var(--blue);border-color:var(--blue)}
+.btn.blue{background:var(--blue);border-color:var(--blue)}
+.btn.blue:hover{background:var(--ink);border-color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+.btn svg{width:14px;height:14px}
+.link{font:600 13px/1 var(--sans);border-bottom:1.5px solid var(--ink);padding-bottom:4px;display:inline-flex;gap:6px;align-items:center}
+.link:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ticker */
+.ticker{background:var(--ink);color:#fff;height:36px;overflow:hidden;display:flex;align-items:center}
+.tick-track{display:flex;gap:0;width:max-content;animation:tick 42s linear infinite;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.tick-track span{display:inline-flex;align-items:center;gap:22px;padding-right:22px;white-space:nowrap;color:rgba(255,255,255,.82)}
+.tick-track span::after{content:"";width:5px;height:5px;background:var(--blue);display:inline-block}
+.tick-track b{color:#fff;font-weight:500}
+.tick-track i{font-style:normal;color:#7FE0A8}
+.tick-track i.dn{color:#FF9B8A}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:60;background:rgba(243,243,238,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--ink)}
+.hdr .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px}
+.logo{display:flex;align-items:center;gap:11px}
+.logo-mark{width:34px;height:34px;background:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:22px;height:22px}
+.logo b{font:800 19px/1 var(--sans);letter-spacing:-.02em;font-stretch:115%}
+.logo sup{font:500 9px/1 var(--mono);letter-spacing:.14em;color:var(--blue);margin-left:5px;vertical-align:top;position:relative;top:1px}
+.nav{display:flex;gap:26px;font:600 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.nav a{color:var(--ink-2);padding:8px 0;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.nav a:hover{color:var(--ink);border-color:var(--blue)}
+.hdr-right{display:flex;align-items:center;gap:16px}
+.hdr-track{font:600 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:7px;padding:8px 0}
+.hdr-track:hover{color:var(--blue)}
+.hdr .btn{height:42px}
+.burger{display:none;width:42px;height:42px;border:1px solid var(--ink);align-items:center;justify-content:center;flex-direction:column;gap:4px}
+.burger span{display:block;width:18px;height:2px;background:var(--ink)}
+@media(max-width:1060px){.nav{display:none}.burger{display:flex}}
+@media(max-width:640px){.hdr-track{display:none}.hdr .wrap{gap:10px}.hdr .btn{height:38px;padding:0 12px;font-size:11.5px}.hdr-right{gap:10px}.logo{gap:8px}.logo b{font-size:15px}.logo sup{display:none}.burger{width:38px;height:38px}}
+.mnav{position:fixed;inset:0;z-index:95;background:var(--paper);padding:0 var(--pad);display:none;flex-direction:column}
+.mnav.open{display:flex}
+.mnav-top{display:flex;justify-content:space-between;align-items:center;height:72px;border-bottom:1px solid var(--ink)}
+.mnav-close{font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:12px 0}
+.mnav nav{display:flex;flex-direction:column;margin-top:22px}
+.mnav nav a{font:800 clamp(30px,8vw,46px)/1.3 var(--sans);letter-spacing:-.03em;border-bottom:1px solid var(--line);padding:8px 0;display:flex;justify-content:space-between;align-items:center;font-stretch:110%}
+.mnav nav a small{font:500 11px/1 var(--mono);color:var(--blue)}
+.mnav .btn{margin-top:26px}
+
+/* hero */
+.hero{padding:clamp(34px,4.4vw,64px) 0 clamp(40px,5vw,70px)}
+.hero-top{display:grid;grid-template-columns:1.42fr .58fr;gap:clamp(24px,4vw,70px);align-items:end;margin-bottom:clamp(28px,3.4vw,46px)}
+.hero-tag{display:inline-flex;align-items:center;gap:10px;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:22px}
+.hero-tag i{width:8px;height:8px;background:var(--blue);display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.hero h1{font:800 clamp(44px,5.4vw,92px)/.94 var(--sans);letter-spacing:-.045em;font-stretch:108%}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.hero h1 .out{-webkit-text-stroke:1.5px var(--ink);color:transparent}
+.hero-side p{font-size:16.5px;line-height:1.55;color:var(--ink-2);max-width:380px}
+.hero-side ul{list-style:none;margin-top:22px;border-top:1px solid var(--ink)}
+.hero-side li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font:600 13px/1.3 var(--sans)}
+.hero-side li span{font:500 11px/1.4 var(--mono);color:var(--grey);text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:900px){.hero-top{grid-template-columns:1fr}.hero-side ul{display:none}}
+
+/* terminal */
+.terminal{border:1px solid var(--ink);background:var(--white);box-shadow:10px 10px 0 var(--ink)}
+.term-bar{background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 18px;font:500 10.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.term-bar .live{display:inline-flex;align-items:center;gap:8px}
+.term-bar .live i{width:7px;height:7px;border-radius:50%;background:#6EE7A0;display:inline-block;box-shadow:0 0 0 3px rgba(110,231,160,.2)}
+.term-bar .right{color:rgba(255,255,255,.55)}
+.term-tabs{display:flex;border-bottom:1px solid var(--ink);overflow-x:auto;scrollbar-width:none}
+.term-tabs::-webkit-scrollbar{display:none}
+.term-tab{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:17px 20px;border-right:1px solid var(--ink);font:700 13px/1 var(--sans);letter-spacing:.01em;color:var(--ink);transition:background .2s,color .2s;white-space:nowrap}
+.term-tab:last-child{border-right:0}
+.term-tab b{font:500 10px/1 var(--mono);color:var(--grey)}
+.term-tab:hover{background:var(--ice)}
+.term-tab.active{background:var(--blue);color:#fff}
+.term-tab.active b{color:rgba(255,255,255,.7)}
+.tpanel{display:none;padding:clamp(18px,2.4vw,32px)}
+.tpanel.active{display:block;animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fgrid{display:grid;gap:14px;align-items:end}
+.fgrid.rate{grid-template-columns:1.05fr 1.05fr 1.15fr .72fr .72fr auto}
+.fgrid.lc{grid-template-columns:repeat(3,1fr)}
+.fgrid.lp{grid-template-columns:repeat(3,1fr)}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld label{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+.fld input,.fld select{width:100%;height:46px;border:1px solid var(--ink);background:var(--white);padding:0 12px;font:600 14.5px/1 var(--sans);color:var(--ink);border-radius:0;appearance:none;-webkit-appearance:none}
+.fld select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%230B0C0E' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px;cursor:pointer}
+.fld input:focus,.fld select:focus{outline:none;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.fld .suffix{position:relative}
+.fld .suffix input{padding-right:44px}
+.fld .suffix span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:500 11px/1 var(--mono);color:var(--grey)}
+.fcheck{display:flex;align-items:center;gap:8px;height:46px;font:600 13px/1.2 var(--sans);cursor:pointer;white-space:nowrap}
+.fcheck input{appearance:none;width:18px;height:18px;border:1px solid var(--ink);background:#fff;display:grid;place-content:center;flex-shrink:0}
+.fcheck input:checked{background:var(--blue);border-color:var(--blue)}
+.fcheck input:checked::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.fgrid .btn{height:46px;padding:0 24px}
+.fhint{font:500 11.5px/1.5 var(--sans);color:var(--grey);margin-top:12px}
+.fhint b{color:var(--ink);font-weight:600}
+@media(max-width:1060px){.fgrid.rate{grid-template-columns:1fr 1fr 1fr}.fgrid.rate .btn{grid-column:1/-1}}
+@media(max-width:620px){.fgrid.rate,.fgrid.lc,.fgrid.lp{grid-template-columns:1fr 1fr}.fgrid.rate .btn{grid-column:1/-1}.fcheck{height:auto}.term-tab{padding:14px 11px;font-size:11.5px;gap:5px}.term-tabs{scroll-snap-type:x proximity}.term-tab{scroll-snap-align:start}}
+
+/* rate results */
+.rres{margin-top:22px;display:none}
+.rres.show{display:block}
+.rres-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--ink);flex-wrap:wrap}
+.rres-head b{font:700 15px/1.3 var(--sans)}
+.rres-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:12px;margin-top:14px}
+.rcard{border:1px solid var(--ink);padding:18px 18px 16px;display:flex;flex-direction:column;background:#fff;position:relative;transition:transform .2s,box-shadow .2s}
+.rcard:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.rcard.rec{background:var(--blue);color:#fff}
+.rcard .rb{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;display:inline-block}
+.rcard.rec .rb{color:#BFD0FF}
+.rcard h4{font:700 21px/1.1 var(--sans);letter-spacing:-.02em}
+.rcard .rsub{font-size:12.5px;line-height:1.4;color:var(--ink-2);margin-top:4px;min-height:34px}
+.rcard.rec .rsub{color:rgba(255,255,255,.78)}
+.rcard .rprice{font:800 38px/1 var(--sans);letter-spacing:-.04em;margin:14px 0 2px}
+.rcard .rper{font:500 11px/1.4 var(--mono);color:var(--grey);letter-spacing:.02em}
+.rcard.rec .rper{color:rgba(255,255,255,.72)}
+.rcard .rmeta{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font:600 12px/1.4 var(--sans)}
+.rcard.rec .rmeta{border-color:rgba(255,255,255,.25)}
+.rcard .rmeta span{display:inline-flex;gap:6px;align-items:center}
+.rcard .rmeta span::before{content:"→";color:var(--blue);font-family:var(--mono);font-size:11px}
+.rcard.rec .rmeta span::before{color:#fff}
+.rcard ul{list-style:none;margin-top:12px;display:grid;gap:5px;font-size:12px;line-height:1.45;color:var(--ink-2)}
+.rcard ul li{display:flex;justify-content:space-between;gap:10px}
+.rcard ul li b{font-weight:600;color:var(--ink);white-space:nowrap}
+.rcard.rec ul{color:rgba(255,255,255,.78)}
+.rcard.rec ul li b{color:#fff}
+.rcard .rbtn{margin-top:16px;height:42px;width:100%;background:var(--ink);color:#fff;font:700 12.5px/1 var(--sans);transition:background .2s;border:1px solid var(--ink)}
+.rcard .rbtn:hover{background:var(--blue-deep)}
+.rcard.rec .rbtn{background:#fff;color:var(--ink);border-color:#fff}
+.rcard.rec .rbtn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rcard .rcap{font:500 10.5px/1.4 var(--mono);letter-spacing:.02em;margin-top:10px;color:var(--grey)}
+.rcard.rec .rcap{color:rgba(255,255,255,.65)}
+
+/* landed cost */
+.lc-out{display:grid;grid-template-columns:.85fr 1.15fr;gap:24px;margin-top:22px;border-top:1px solid var(--ink);padding-top:20px}
+.lc-big span{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+.lc-big strong{display:block;font:800 clamp(46px,4.6vw,72px)/1 var(--sans);letter-spacing:-.045em;margin:8px 0 4px}
+.lc-big small{font:500 12.5px/1.5 var(--sans);color:var(--ink-2);display:block;max-width:280px}
+.lc-stack{display:flex;height:38px;border:1px solid var(--ink);margin:14px 0 12px;overflow:hidden}
+.lc-stack i{display:block;height:100%;border-right:1px solid var(--ink)}
+.lc-stack i:last-child{border-right:0}
+.lc-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 11px/1.4 var(--mono);color:var(--ink-2)}
+.lc-legend span{display:inline-flex;align-items:center;gap:6px}
+.lc-legend em{width:9px;height:9px;display:inline-block;border:1px solid var(--ink)}
+.lc-rows{width:100%;border-collapse:collapse;margin-top:6px}
+.lc-rows td{padding:8px 0;border-bottom:1px solid var(--line);font:500 13px/1.4 var(--sans)}
+.lc-rows td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.lc-rows td small{color:var(--grey);font-weight:500;margin-left:5px}
+.lc-rows tr.total td{border-bottom:0;border-top:1px solid var(--ink);font-weight:700;padding-top:11px}
+@media(max-width:820px){.lc-out{grid-template-columns:1fr}}
+
+/* load planner */
+.lp-out{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px;margin-top:22px;border-top:1px solid var(--ink);padding-top:20px;align-items:start}
+.lp-figs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line)}
+.lp-fig{padding:14px 12px 14px 0;border-bottom:1px solid var(--line)}
+.lp-fig:nth-child(even){padding-left:14px;border-left:1px solid var(--line)}
+.lp-fig span{display:block;font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--grey);margin-bottom:6px}
+.lp-fig b{font:800 28px/1 var(--sans);letter-spacing:-.03em}
+.lp-fig b small{font:500 12px/1 var(--mono);color:var(--grey);margin-left:3px;letter-spacing:0}
+.lp-vis{border:1px solid var(--ink);padding:14px;background:#fff}
+.lp-vis-top{display:flex;justify-content:space-between;font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--grey);margin-bottom:12px}
+.lp-canvas{border:2px solid var(--ink);background:repeating-linear-gradient(90deg,#fff 0 23px,#EDEDE6 23px 24px),repeating-linear-gradient(0deg,#fff 0 23px,#EDEDE6 23px 24px);padding:8px;min-height:110px;display:flex;align-items:flex-end}
+.lp-grid{display:grid;gap:2px}
+.lp-grid i{display:block;background:var(--blue);aspect-ratio:1;min-width:4px}
+.lp-grid i:nth-child(3n){background:#3A53FF}
+.lp-vis-note{font:500 11px/1.5 var(--sans);color:var(--ink-2);margin-top:10px}
+@media(max-width:820px){.lp-out{grid-template-columns:1fr}}
+
+/* track */
+.tk-form{display:flex;gap:10px;flex-wrap:wrap}
+.tk-form input{flex:1;min-width:220px;height:46px;border:1px solid var(--ink);background:#fff;padding:0 12px;font:600 14px/1 var(--mono);text-transform:uppercase}
+.tk-form input:focus{outline:none;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.tk-samples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tk-samples button{font:500 11px/1 var(--mono);border:1px solid var(--line);background:#fff;padding:8px 10px;color:var(--ink-2)}
+.tk-samples button:hover{border-color:var(--ink);color:var(--ink)}
+.tk-res{margin-top:20px}
+.tk-card{border:1px solid var(--ink);display:grid;grid-template-columns:280px 1fr}
+.tk-side{background:var(--ink);color:#fff;padding:22px}
+.tk-side .mono{color:rgba(255,255,255,.55)}
+.tk-side h4{font:800 26px/1.08 var(--sans);letter-spacing:-.03em;margin:10px 0 12px}
+.tk-side p{font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.7)}
+.tk-side .stat{display:inline-block;margin-top:16px;font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--blue);padding:8px 10px}
+.tk-main{padding:22px}
+.tk-prog{height:6px;background:var(--line-2);position:relative;margin-bottom:6px}
+.tk-prog i{position:absolute;left:0;top:0;bottom:0;background:var(--blue)}
+.tk-eta{display:flex;justify-content:space-between;font:500 11px/1.4 var(--mono);color:var(--grey);margin-bottom:16px}
+.tk-eta b{color:var(--ink)}
+.tk-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:18px}
+.tk-meta div{background:#fff;padding:9px 10px}
+.tk-meta span{display:block;font:500 9px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--grey);margin-bottom:4px}
+.tk-meta b{font:600 11.5px/1.35 var(--sans)}
+.tk-steps{list-style:none;display:grid;gap:0}
+.tk-steps li{display:grid;grid-template-columns:16px 1fr auto;gap:10px;padding:7px 0;font-size:13px;align-items:baseline}
+.tk-steps li i{width:8px;height:8px;background:var(--line);display:block;margin-top:4px}
+.tk-steps li.done i{background:var(--ink)}
+.tk-steps li.current i{background:var(--blue);box-shadow:0 0 0 3px var(--ice)}
+.tk-steps li b{font-weight:600}
+.tk-steps li span{font:500 11px/1.4 var(--mono);color:var(--grey);text-align:right}
+.tk-steps li.todo b{color:var(--grey);font-weight:500}
+.tk-steps .tnote{grid-column:2/4;font-size:12px;line-height:1.5;color:var(--ink-2);background:var(--ice);padding:7px 10px;margin-top:2px}
+.tk-empty{font-size:14px;color:var(--grey);padding:8px 0}
+@media(max-width:760px){.tk-card{grid-template-columns:1fr}.tk-meta{grid-template-columns:1fr 1fr}}
+
+/* stats */
+.stats{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);background:var(--white)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat-cell{padding:clamp(22px,2.6vw,36px) clamp(14px,2vw,28px);border-right:1px solid var(--ink)}
+.stat-cell:first-child{padding-left:0}
+.stat-cell:last-child{border-right:0}
+.stat-cell b{display:block;font:800 clamp(36px,4.2vw,64px)/1 var(--sans);letter-spacing:-.04em;font-stretch:110%}
+.stat-cell b em{font-style:normal;color:var(--blue)}
+.stat-cell span{display:block;font:600 10.5px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--grey);margin-top:10px}
+@media(max-width:760px){.stats-grid{grid-template-columns:1fr 1fr}.stat-cell:nth-child(2){border-right:0}.stat-cell:nth-child(-n+2){border-bottom:1px solid var(--ink)}.stat-cell:nth-child(odd){padding-left:0}}
+
+/* section scaffolding */
+.sec{padding:clamp(56px,7vw,104px) 0}
+.shead{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:end;margin-bottom:clamp(28px,3.6vw,48px)}
+.shead .k{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.shead .k i{width:22px;height:2px;background:var(--blue);display:inline-block}
+.shead h2{font:800 clamp(32px,4.2vw,60px)/.98 var(--sans);letter-spacing:-.04em;font-stretch:108%}
+.shead p{font-size:15.5px;line-height:1.6;color:var(--ink-2);max-width:470px;justify-self:end}
+@media(max-width:820px){.shead{grid-template-columns:1fr}.shead p{justify-self:start}}
+
+/* compare */
+.compare{background:var(--white);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink)}
+.cmp-col{padding:clamp(20px,2.4vw,32px)}
+.cmp-col.bad{background:var(--paper);border-right:1px solid var(--ink)}
+.cmp-col h3{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px;color:var(--grey)}
+.cmp-col.good h3{color:var(--blue)}
+.cmp-row{display:flex;gap:12px;padding:16px 0;border-top:1px solid var(--line);font:600 15px/1.4 var(--sans);align-items:flex-start}
+.cmp-row small{display:block;font:400 12.5px/1.5 var(--sans);color:var(--grey);margin-top:3px}
+.cmp-col.good .cmp-row small{color:var(--ink-2)}
+.cmp-row i{flex:0 0 20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font:700 11px/1 var(--mono);font-style:normal;margin-top:1px}
+.cmp-col.bad .cmp-row i{background:var(--line);color:var(--ink-2)}
+.cmp-col.good .cmp-row i{background:var(--blue);color:#fff}
+.cmp-row.bad-t{color:var(--grey);text-decoration:line-through;text-decoration-color:rgba(11,12,14,.3)}
+@media(max-width:760px){.cmp-grid{grid-template-columns:1fr}.cmp-col.bad{border-right:0;border-bottom:1px solid var(--ink)}}
+
+/* services */
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.svc{border:1px solid var(--ink);background:#fff;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.svc:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
+.svc-img{aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--ink);background:#ddd;position:relative}
+.svc-img img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1);filter:saturate(.9) contrast(1.03)}
+.svc:hover .svc-img img{transform:scale(1.05)}
+.svc-img span{position:absolute;top:10px;left:10px;background:var(--ink);color:#fff;font:500 10px/1 var(--mono);letter-spacing:.08em;padding:6px 8px}
+.svc-body{padding:20px;display:flex;flex-direction:column;flex:1}
+.svc-body .no{font:500 10.5px/1 var(--mono);letter-spacing:.1em;color:var(--blue);margin-bottom:10px}
+.svc-body h3{font:700 21px/1.15 var(--sans);letter-spacing:-.02em}
+.svc-body p{font-size:13.5px;line-height:1.6;color:var(--ink-2);margin:9px 0 18px}
+.svc-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+.svc-foot span{font:600 11px/1 var(--mono);letter-spacing:.04em;color:var(--ink-2);text-transform:uppercase}
+.svc-foot em{font-style:normal;font-size:16px;line-height:1}
+@media(max-width:960px){.svc-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.svc-grid{grid-template-columns:1fr}}
+
+/* console (dark) */
+.console{background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.console::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:64px 64px;pointer-events:none}
+.console .wrap{position:relative}
+.console .shead .k{color:#fff}.console .shead .k i{background:#6E8CFF}
+.console .shead p{color:rgba(255,255,255,.62)}
+.console .shead h2 em{font-style:normal;color:#7E97FF}
+.cs-grid{display:grid;grid-template-columns:1.18fr .82fr;gap:14px;align-items:start}
+.panel{border:1px solid rgba(255,255,255,.24);background:#111316}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.16);font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.panel-head b{color:#fff;font-weight:500}
+.ct-list{list-style:none}
+.ct-row{display:grid;grid-template-columns:92px 1fr 118px 64px;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.1);cursor:pointer;transition:background .2s}
+.ct-row:hover,.ct-row.sel{background:rgba(255,255,255,.06)}
+.ct-row .id{font:500 11px/1.3 var(--mono);color:#7E97FF}
+.ct-row .lane b{display:block;font:600 13.5px/1.3 var(--sans)}
+.ct-row .lane span{display:block;font:500 10.5px/1.4 var(--mono);color:rgba(255,255,255,.48);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.ct-row .eta{font:600 12px/1.3 var(--sans);text-align:right}
+.ct-row .eta span{display:block;font:500 10px/1.4 var(--mono);color:rgba(255,255,255,.45);text-transform:uppercase}
+.score{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;font:600 11px/1 var(--mono);border:1px solid;justify-self:end;padding:0 8px}
+.score.ok{color:#7FE0A8;border-color:rgba(127,224,168,.4)}
+.score.watch{color:#FFC46B;border-color:rgba(255,196,107,.4)}
+.score.risk{color:#FF8B78;border-color:rgba(255,139,120,.4)}
+.ct-detail{padding:16px 18px;border-top:1px solid rgba(255,255,255,.16);background:rgba(30,57,245,.16);font:500 12.5px/1.55 var(--sans);color:rgba(255,255,255,.86);display:flex;gap:10px}
+.ct-detail b{flex:0 0 auto;font:500 10px/1.7 var(--mono);letter-spacing:.1em;color:#9DB0FF;text-transform:uppercase}
+.full-band{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 18px;border-top:1px dashed rgba(255,255,255,.2);font:500 11px/1.5 var(--mono);color:rgba(255,255,255,.55);flex-wrap:wrap}
+.full-band b{color:#fff;font-weight:500}
+.cd-items{list-style:none;padding:6px 18px 4px}
+.cd-items li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.09);font:500 13px/1.3 var(--sans)}
+.cd-items li span{font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;border:1px solid rgba(255,255,255,.28);color:rgba(255,255,255,.7)}
+.cd-items li.ready span{color:#7FE0A8;border-color:rgba(127,224,168,.4)}
+.cd-items li.pending span{color:#FFC46B;border-color:rgba(255,196,107,.4)}
+.cd-foot{padding:14px 18px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cd-foot .mono{color:rgba(255,255,255,.6);font-size:10.5px}
+.cd-btn{height:38px;padding:0 16px;background:var(--blue);color:#fff;font:700 12px/1 var(--sans);transition:background .2s}
+.cd-btn:hover{background:#fff;color:var(--ink)}
+.cd-btn:disabled{background:#1C7A4C;cursor:default}
+.ro-list{padding:6px 18px 10px}
+.ro-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.09)}
+.ro-row span{font:600 12.5px/1.3 var(--sans)}
+.ro-row b{font:500 11px/1.3 var(--mono);color:rgba(255,255,255,.62);text-align:right}
+.ro-bars{grid-column:1/3;display:flex;align-items:flex-end;gap:3px;height:26px}
+.ro-bars i{flex:1;background:rgba(255,255,255,.16);display:block}
+.ro-bars i.hi{background:#6E8CFF}
+.ro-row em{grid-column:1/3;font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:#7FE0A8}
+.console .cs-grid>.panel:last-child,.cs-col{display:grid;gap:14px}
+@media(max-width:980px){.cs-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.ct-row{grid-template-columns:1fr 64px}.ct-row .lane{grid-column:1}.ct-row .eta{display:none}}
+
+/* lanes */
+.ltabs{display:flex;gap:0;flex-wrap:wrap;border:1px solid var(--ink);border-bottom:0}
+.ltab{padding:12px 18px;font:600 11.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border-right:1px solid var(--ink);color:var(--ink-2);transition:background .2s,color .2s}
+.ltab:hover{background:var(--ice)}
+.ltab.active{background:var(--ink);color:#fff}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--ink);background:#fff}
+.swipe-hint{display:none}
+@media(max-width:760px){.swipe-hint{display:block;font:600 10px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--grey);margin-bottom:10px}}
+table.lt{width:100%;min-width:820px;border-collapse:collapse}
+.lt th{font:500 10px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--grey);text-align:left;padding:13px 16px;border-bottom:1px solid var(--ink);white-space:nowrap}
+.lt td{padding:15px 16px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:13.5px}
+.lt tr:last-child td{border-bottom:0}
+.lt tbody tr:hover{background:#FAFAF6}
+.lt td.name b{display:block;font:700 17px/1.2 var(--sans);letter-spacing:-.01em}
+.lt td.name span{display:block;font:500 10.5px/1.4 var(--mono);color:var(--grey);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.lt td.num b{font:700 14.5px/1.2 var(--sans)}
+.lt td.num span{display:block;font:500 11px/1.4 var(--mono);color:var(--grey)}
+.lt td.act{text-align:right;white-space:nowrap}
+.lt td.act button{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;border-bottom:1.5px solid var(--blue);padding-bottom:4px;color:var(--blue)}
+.lt td.act button:hover{color:var(--ink);border-color:var(--ink)}
+.lanes-note{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:14px;font:500 11.5px/1.6 var(--sans);color:var(--grey)}
+.lanes-note b{color:var(--ink);font-weight:600}
+.lt tr.hide{display:none}
+
+/* proof */
+.proof{background:var(--white);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.pr-grid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}
+.pr{padding:clamp(20px,2.4vw,32px);border-right:1px solid var(--ink);display:flex;flex-direction:column}
+.pr:last-child{border-right:0}
+.pr .big{font:800 clamp(38px,4vw,58px)/1 var(--sans);letter-spacing:-.045em;color:var(--blue)}
+.pr .big small{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--grey);display:block;margin-bottom:8px;letter-spacing:.08em}
+.pr blockquote{font:500 17px/1.5 var(--sans);letter-spacing:-.01em;margin:18px 0 24px;color:var(--ink)}
+.pr blockquote em{font-style:normal;background:linear-gradient(transparent 62%,#C9D3FF 62%)}
+.pr .who{margin-top:auto;display:flex;align-items:center;gap:11px;padding-top:14px;border-top:1px solid var(--line)}
+.pr .who i{width:34px;height:34px;background:var(--ink);color:#fff;font:700 11px/1 var(--mono);display:flex;align-items:center;justify-content:center;font-style:normal;flex-shrink:0}
+.pr .who b{display:block;font:700 13px/1.3 var(--sans)}
+.pr .who span{display:block;font:500 11.5px/1.4 var(--sans);color:var(--grey)}
+@media(max-width:860px){.pr-grid{grid-template-columns:1fr}.pr{border-right:0;border-bottom:1px solid var(--ink)}.pr:last-child{border-bottom:0}}
+
+/* faq */
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,5vw,80px);align-items:start}
+.faq-left{position:sticky;top:100px}
+.faq-left h2{font:800 clamp(32px,4vw,56px)/1 var(--sans);letter-spacing:-.04em;margin:14px 0 18px;font-stretch:108%}
+.faq-left p{font-size:15px;line-height:1.6;color:var(--ink-2);max-width:340px}
+.faq-list{border-top:1px solid var(--ink)}
+.fq{border-bottom:1px solid var(--line)}
+.fq button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:18px;text-align:left;padding:19px 0;font:700 17px/1.3 var(--sans);letter-spacing:-.01em}
+.fq button i{width:22px;height:22px;border:1px solid var(--ink);display:flex;align-items:center;justify-content:center;font:500 15px/1 var(--mono);font-style:normal;flex-shrink:0;transition:background .2s,color .2s,transform .3s}
+.fq.open button i{background:var(--blue);border-color:var(--blue);color:#fff;transform:rotate(45deg)}
+.fq .a{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.2,.7,.2,1)}
+.fq .a p{padding:0 40px 20px 0;font-size:14px;line-height:1.7;color:var(--ink-2);max-width:640px}
+@media(max-width:860px){.faq-grid{grid-template-columns:1fr}.faq-left{position:static}}
+
+/* cta */
+.cta{background:var(--blue);color:#fff;padding:clamp(48px,6vw,86px) 0;position:relative;overflow:hidden}
+.cta::after{content:"→";position:absolute;right:-2%;bottom:-30%;font:800 clamp(220px,38vw,560px)/1 var(--sans);color:rgba(255,255,255,.1);pointer-events:none}
+.cta-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:30px;align-items:end;position:relative;z-index:1}
+.cta h2{font:800 clamp(38px,5.4vw,84px)/.95 var(--sans);letter-spacing:-.045em;font-stretch:110%}
+.cta h2 span{color:#0B0C0E}
+.cta-form label{display:block;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;color:rgba(255,255,255,.75)}
+.cta-input{display:flex;border:1px solid #fff;background:rgba(11,12,14,.14)}
+.cta-input input{flex:1;min-width:0;height:54px;background:transparent;border:0;padding:0 14px;color:#fff;font:600 15px/1 var(--sans)}
+.cta-input input::placeholder{color:rgba(255,255,255,.55)}
+.cta-input input:focus{outline:none}
+.cta-input button{background:var(--ink);color:#fff;font:700 12.5px/1 var(--sans);padding:0 18px;white-space:nowrap}
+.cta-input button:hover{background:#fff;color:var(--ink)}
+.cta-form small{display:block;margin-top:10px;font:500 11.5px/1.6 var(--sans);color:rgba(255,255,255,.72)}
+.cta-ok{font:600 12.5px/1.5 var(--sans);margin-top:8px;min-height:18px;color:#fff}
+@media(max-width:860px){.cta-grid{grid-template-columns:1fr}}
+
+/* footer */
+.foot{background:var(--paper);padding:clamp(44px,5vw,72px) 0 24px}
+.foot-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px;padding-bottom:40px;border-bottom:1px solid var(--ink)}
+.foot-brand .logo b{font-size:24px}
+.foot-brand p{font-size:13.5px;line-height:1.65;color:var(--ink-2);max-width:300px;margin:16px 0 18px}
+.foot h4{font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--grey);margin-bottom:14px}
+.foot ul{list-style:none;display:grid;gap:8px;font:600 13.5px/1.45 var(--sans)}
+.foot ul a:hover{color:var(--blue)}
+.foot-mid{display:flex;gap:10px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--line)}
+.foot-mid span{font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--ink);padding:7px 9px}
+.foot-bot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:16px;font:500 10.5px/1.6 var(--mono);letter-spacing:.02em;color:var(--grey);text-transform:uppercase}
+@media(max-width:900px){.foot-top{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.foot-top{grid-template-columns:1fr}}
+
+/* desk */
+.desk-btn{position:fixed;right:20px;bottom:20px;z-index:70;height:50px;padding:0 18px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:9px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--ink);box-shadow:4px 4px 0 var(--blue);transition:transform .2s,box-shadow .2s}
+.desk-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--blue)}
+.desk-btn i{width:7px;height:7px;border-radius:50%;background:#6EE7A0;display:inline-block}
+.desk-panel{position:fixed;right:20px;bottom:20px;z-index:80;width:min(390px,calc(100vw - 20px));height:min(570px,calc(100vh - 40px));background:#fff;border:1px solid var(--ink);box-shadow:8px 8px 0 var(--ink);display:flex;flex-direction:column;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .22s,transform .22s}
+.desk-panel.open{opacity:1;transform:none;pointer-events:auto}
+.desk-head{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;background:var(--blue);color:#fff}
+.desk-head b{display:block;font:700 14px/1.2 var(--sans)}
+.desk-head span{display:block;font:500 10px/1.4 var(--mono);letter-spacing:.04em;color:rgba(255,255,255,.75);margin-top:3px}
+.desk-head button{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;padding:8px 0 8px 10px}
+.desk-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:9px;background:var(--paper)}
+.dmsg{max-width:88%;padding:10px 12px;font:500 13px/1.55 var(--sans);white-space:pre-wrap}
+.dmsg.bot{background:#fff;border:1px solid var(--line);align-self:flex-start}
+.dmsg.user{background:var(--ink);color:#fff;align-self:flex-end}
+.dmsg.typing{color:var(--grey);letter-spacing:3px}
+.dact{align-self:flex-start}
+.dact button{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--blue);border-bottom:1.5px solid var(--blue);padding-bottom:3px}
+.desk-chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);background:#fff}
+.desk-chips button{font:500 10.5px/1 var(--mono);letter-spacing:.02em;border:1px solid var(--line);padding:8px 9px;background:#fff}
+.desk-chips button:hover{border-color:var(--ink);background:var(--ice)}
+.desk-form{display:flex;border-top:1px solid var(--ink)}
+.desk-form input{flex:1;min-width:0;height:46px;border:0;padding:0 14px;font:500 13px/1 var(--sans)}
+.desk-form input:focus{outline:none}
+.desk-form button{padding:0 16px;background:var(--blue);color:#fff;font:700 12px/1 var(--sans)}
+@media(max-width:520px){.desk-btn{right:12px;bottom:12px}.desk-panel{right:10px;bottom:10px}}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:130;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-bg{position:absolute;inset:0;background:rgba(11,12,14,.7)}
+.modal-card{position:relative;background:#fff;border:1px solid var(--ink);box-shadow:10px 10px 0 var(--blue);width:min(540px,100%);max-height:92vh;overflow-y:auto;padding:clamp(22px,3vw,36px)}
+.modal-close{position:absolute;top:12px;right:14px;font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:8px}
+.modal-card h3{font:800 clamp(26px,3vw,36px)/1.02 var(--sans);letter-spacing:-.035em;margin:12px 0 10px}
+.modal-card>p{font-size:13.5px;line-height:1.6;color:var(--ink-2);margin-bottom:18px}
+.m-sum{border:1px solid var(--ink);background:var(--paper);padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.m-sum b{display:block;font:700 16px/1.25 var(--sans)}
+.m-sum span{display:block;font:500 11px/1.5 var(--mono);color:var(--grey);margin-top:3px}
+.m-sum strong{font:800 26px/1 var(--sans);letter-spacing:-.03em;white-space:nowrap}
+.m-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.m-form .fld.full{grid-column:1/-1}
+.m-form .btn{grid-column:1/-1;width:100%;margin-top:4px;height:50px}
+.m-ok{display:none}
+.m-ok.show{display:block}
+.m-ok .tick{width:44px;height:44px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px}
+.m-ok p{font-size:13.5px;line-height:1.65;color:var(--ink-2);margin:10px 0 16px}
+.m-ref{display:inline-block;font:600 12px/1 var(--mono);letter-spacing:.06em;border:1px solid var(--ink);padding:10px 12px;margin-bottom:16px}
+@media(max-width:480px){.m-form{grid-template-columns:1fr}}
+.idx{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--ink);background:#fff;margin-bottom:8px}
+.idx-c{padding:16px 18px 18px;border-right:1px solid var(--ink)}
+.idx-c:last-child{border-right:0}
+.idx-c small{display:flex;justify-content:space-between;align-items:center;font:600 10px/1 var(--mono);letter-spacing:.1em;color:var(--grey);text-transform:uppercase}
+.idx-c b{display:block;font:800 26px/1 var(--sans);letter-spacing:-.02em;margin:12px 0 6px}
+.idx-c .l{font:500 11px/1.35 var(--mono);color:var(--ink-2);display:block}
+.idx-c i{font-style:normal;font-weight:600}
+.idx-c i.up{color:#0E8A4F}.idx-c i.dn{color:#D24A2E}
+.idx-note{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;font:500 11px/1.6 var(--mono);color:var(--grey);margin:0 0 20px}
+.idx-note a{color:var(--ink);border-bottom:1px solid var(--ink)}
+.idx-note .dot{display:inline-block;width:7px;height:7px;background:#0E8A4F;margin-right:6px}
+@media(max-width:860px){.idx{grid-template-columns:1fr 1fr}.idx-c:nth-child(2n){border-right:0}.idx-c{border-bottom:1px solid var(--ink)}.idx-c:nth-child(4){border-bottom:1px solid var(--ink)}.idx-c:nth-child(5){grid-column:1/-1;border-right:0;border-bottom:0}}
+</style>
+</head>
+<body>
+
+<!-- Ticker -->
+<div class="ticker" aria-hidden="true">
+  <div class="tick-track" id="tickTrack">
+    <span><b>USWC 40HQ</b> $2,650 <i>▲ 3%</i></span>
+    <span><b>TPEB Air</b> $4.95/kg <i>▲ 6%</i></span>
+    <span><b>Asia–N.Europe 40HQ</b> $1,900 <i class="dn">▼ 1%</i></span>
+    <span><b>Shenzhen → LHR</b> 6–9 days</span>
+    <span><b>Ningbo → Rotterdam</b> 32–40 days</span>
+    <span><b>Quote median</b> 19 sec</span>
+    <span><b>On-time</b> 98.4%</span>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <a href="#top" class="logo" aria-label="Fangjie Terminal home">
+      <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 7h11M4 12h8M4 17h11M15 7l5 5-5 5"/></svg></span>
+      <b>FANGJIE</b><sup>TERMINAL</sup>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#services">Services</a>
+      <a href="#console">Console</a>
+      <a href="#lanes">Lanes</a>
+      <a href="#proof">Customers</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="hdr-right">
+      <button class="hdr-track" data-goto-track>Track <span aria-hidden="true">↗</span></button>
+      <a href="#quote" class="btn">Instant quote</a>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="mnav" id="mnav" aria-hidden="true">
+  <div class="mnav-top">
+    <span class="logo"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 7h11M4 12h8M4 17h11M15 7l5 5-5 5"/></svg></span><b>FANGJIE</b></span>
+    <button class="mnav-close" id="mnavClose">Close ✕</button>
+  </div>
+  <nav>
+    <a href="#quote">Instant quote <small>00</small></a>
+    <a href="#services">Services <small>01</small></a>
+    <a href="#console">Console <small>02</small></a>
+    <a href="#lanes">Lanes <small>03</small></a>
+    <a href="#proof">Customers <small>04</small></a>
+    <a href="#faq">FAQ <small>05</small></a>
+  </nav>
+  <a href="#quote" class="btn blue">Calculate my rate →</a>
+</div>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <span class="hero-tag"><i></i>Live rates · refreshed 09:00 SGT · no login</span>
+        <h1>China to your door.<br><em>Priced</em> in 20 seconds.</h1>
+      </div>
+      <div class="hero-side">
+        <p>Air, ocean, FBA and DDP freight from every major Chinese hub — quoted, booked, cleared and tracked in one place. No email threads. No surprise invoices.</p>
+        <ul>
+          <li>All-in door-to-door rates <span>incl. pickup</span></li>
+          <li>Duties estimated before you book <span>landed cost</span></li>
+          <li>Customs filed at both ends <span>in-house</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TERMINAL -->
+    <div class="terminal" id="quote">
+      <div class="term-bar">
+        <span class="live"><i></i>Fangjie Terminal · rates live · 31 Dec 2026</span>
+        <span class="right">Firm for 72 hours · USD</span>
+      </div>
+      <div class="term-tabs" role="tablist" aria-label="Terminal tools">
+        <button class="term-tab active" data-tab="rate" role="tab"><b>01</b> Instant rate</button>
+        <button class="term-tab" data-tab="landed" role="tab"><b>02</b> Landed cost</button>
+        <button class="term-tab" data-tab="load" role="tab"><b>03</b> Load plan</button>
+        <button class="term-tab" data-tab="track" role="tab"><b>04</b> Track</button>
+      </div>
+
+      <!-- RATE PANEL -->
+      <div class="tpanel active" id="tp-rate">
+        <form id="quoteForm" novalidate>
+          <div class="fgrid rate">
+            <div class="fld"><label for="r-origin">Pickup · China</label><select id="r-origin"></select></div>
+            <div class="fld"><label for="r-dest">Deliver to</label><select id="r-dest"></select></div>
+            <div class="fld"><label for="r-cargo">Cargo</label><select id="r-cargo"></select></div>
+            <div class="fld"><label for="r-weight">Weight</label><div class="suffix"><input id="r-weight" type="number" min="1" value="100" inputmode="numeric"><span>KG</span></div></div>
+            <div class="fld"><label for="r-cbm">Volume</label><div class="suffix"><input id="r-cbm" type="number" min="0.02" step="0.01" value="0.6" inputmode="decimal"><span>CBM</span></div></div>
+            <button type="submit" class="btn blue">Calculate →</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;margin-top:12px">
+            <label class="fcheck"><input type="checkbox" id="r-fba"> Deliver to Amazon FBA / 3PL</label>
+            <span class="fhint">Door-to-door · duties included on sea DDP · cargo cover to $20,000 included</span>
+          </div>
+        </form>
+        <div class="rres" id="rRes" aria-live="polite"></div>
+        <div class="fhint" style="margin-top:16px">Need to declare more than $20,000 or ship battery goods? Add it in the booking step — we price the top-up separately, never buried in the rate.</div>
+      </div>
+
+      <!-- LANDED COST PANEL -->
+      <div class="tpanel" id="tp-landed">
+        <div class="fgrid lc">
+          <div class="fld"><label for="lc-unit">Goods cost per unit</label><div class="suffix"><input id="lc-unit" type="number" min="0" step="0.01" value="18.50" inputmode="decimal"><span>USD</span></div></div>
+          <div class="fld"><label for="lc-units">Units in shipment</label><input id="lc-units" type="number" min="1" step="1" value="500" inputmode="numeric"></div>
+          <div class="fld"><label for="lc-freight">All-in freight (from a quote)</label><div class="suffix"><input id="lc-freight" type="number" min="0" step="1" value="686" inputmode="numeric"><span>USD</span></div></div>
+          <div class="fld"><label for="lc-duty">Duty rate · destination</label><select id="lc-duty"><option value="12">Apparel &amp; textiles · 12%</option><option value="2.6">Electronics · 2.6%</option><option value="6.5">Home &amp; furniture · 6.5%</option><option value="4.2">Beauty &amp; cosmetics · 4.2%</option><option value="1.7">Machinery · 1.7%</option><option value="3.5">General cargo · 3.5%</option></select></div>
+          <div class="fld"><label for="lc-vat">Import VAT / GST</label><select id="lc-vat"><option value="0">None · US sales tax not collected at import</option><option value="5">5% · UAE / Japan</option><option value="10">10% · Australia</option><option value="19">19% · Germany</option><option value="20">20% · UK / France</option></select></div>
+          <div class="fld"><label for="lc-fees">Brokerage &amp; delivery</label><div class="suffix"><input id="lc-fees" type="number" min="0" step="1" value="185" inputmode="numeric"><span>USD</span></div></div>
+        </div>
+        <div class="lc-out">
+          <div class="lc-big">
+            <span>Landed cost per unit</span>
+            <strong id="lcPerUnit">$0.00</strong>
+            <small id="lcSummary">Total landed cost appears here.</small>
+          </div>
+          <div>
+            <div class="lc-stack" id="lcStack" aria-hidden="true"></div>
+            <div class="lc-legend">
+              <span><em style="background:#0B0C0E"></em>Goods</span>
+              <span><em style="background:#1E39F5"></em>Freight</span>
+              <span><em style="background:#7E97FF"></em>Duty</span>
+              <span><em style="background:#BFCCFF"></em>VAT / GST</span>
+              <span><em style="background:#E7EBFF"></em>Fees</span>
+            </div>
+            <table class="lc-rows" id="lcRows"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOAD PLAN PANEL -->
+      <div class="tpanel" id="tp-load">
+        <div class="fgrid lp">
+          <div class="fld"><label for="lp-l">Carton length</label><div class="suffix"><input id="lp-l" type="number" min="1" value="60" inputmode="numeric"><span>CM</span></div></div>
+          <div class="fld"><label for="lp-w">Carton width</label><div class="suffix"><input id="lp-w" type="number" min="1" value="40" inputmode="numeric"><span>CM</span></div></div>
+          <div class="fld"><label for="lp-h">Carton height</label><div class="suffix"><input id="lp-h" type="number" min="1" value="50" inputmode="numeric"><span>CM</span></div></div>
+          <div class="fld"><label for="lp-kg">Weight per carton</label><div class="suffix"><input id="lp-kg" type="number" min="0.1" step="0.1" value="12" inputmode="decimal"><span>KG</span></div></div>
+          <div class="fld"><label for="lp-qty">Total cartons</label><input id="lp-qty" type="number" min="1" value="600" inputmode="numeric"></div>
+          <div class="fld"><label for="lp-ct">Container</label><select id="lp-ct"><option value="20GP">20GP · 33.2 CBM · 28 t payload</option><option value="40GP">40GP · 67.5 CBM · 26.7 t payload</option><option value="40HQ" selected>40HQ · 76.2 CBM · 26.2 t payload</option></select></div>
+        </div>
+        <div class="lp-out">
+          <div class="lp-figs">
+            <div class="lp-fig"><span>Cartons per container</span><b id="lpFit">0</b></div>
+            <div class="lp-fig"><span>Containers needed</span><b id="lpNeed">0</b></div>
+            <div class="lp-fig"><span>Volume utilisation</span><b id="lpUtil">0<small>%</small></b></div>
+            <div class="lp-fig"><span>Payload used</span><b id="lpPay">0<small>KG</small></b></div>
+          </div>
+          <div class="lp-vis">
+            <div class="lp-vis-top"><span>Front view · one layer</span><span id="lpView">—</span></div>
+            <div class="lp-canvas"><div class="lp-grid" id="lpGrid"></div></div>
+            <p class="lp-vis-note" id="lpNote"></p>
+          </div>
+        </div>
+        <p class="fhint">Cartons are packed in a single orientation for maximum fit. Real loads allow dunnage and pallets — we confirm the final plan with loading photos before departure.</p>
+      </div>
+
+      <!-- TRACK PANEL -->
+      <div class="tpanel" id="tp-track">
+        <form class="tk-form" id="trkForm"><input id="trkInput" type="text" placeholder="EB-8841-2057-CN" aria-label="Tracking number" autocomplete="off"><button type="submit" class="btn blue">Track shipment →</button></form>
+        <div class="tk-samples" id="trkSamples"></div>
+        <div class="tk-res" id="trkResult" aria-live="polite"><p class="tk-empty">Enter an Fangjie number above, or pick a live example. Air waybills, bills of lading and container numbers all work here.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="wrap">
+    <div class="stats-grid">
+      <div class="stat-cell"><b>38</b><span>Countries served</span></div>
+      <div class="stat-cell"><b>120<em>k+</em></b><span>Shipments moved since 2016</span></div>
+      <div class="stat-cell"><b>98.4<em>%</em></b><span>Door deliveries on time</span></div>
+      <div class="stat-cell"><b>19<em>s</em></b><span>Median time to a firm rate</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="sec compare" id="why">
+  <div class="wrap">
+    <div class="shead rv">
+      <div><div class="k"><i></i>01 — The difference</div><h2>The old way is a chain of “let me check and get back to you.”</h2></div>
+      <p>We rebuilt the forwarder around one idea: the rate you see is the rate you pay, and the date you see is the date we commit to.</p>
+    </div>
+    <div class="cmp-grid rv">
+      <div class="cmp-col bad">
+        <h3>Typical freight forwarder</h3>
+        <div class="cmp-row bad-t"><i>✕</i><div>3–5 days of email for one quote<small>Three brokers, three formats, three validity windows.</small></div></div>
+        <div class="cmp-row bad-t"><i>✕</i><div>Hidden origin, fuel and documentation fees<small>The invoice arrives after the cargo does.</small></div></div>
+        <div class="cmp-row bad-t"><i>✕</i><div>Duty discovered at destination<small>Your margin is decided by a customs officer.</small></div></div>
+        <div class="cmp-row bad-t"><i>✕</i><div>Updates only when you chase<small>“Still at sea” is not a status.</small></div></div>
+        <div class="cmp-row bad-t"><i>✕</i><div>Transit times “not guaranteed”<small>And nobody is accountable when they slip.</small></div></div>
+      </div>
+      <div class="cmp-col good">
+        <h3>Fangjie Terminal</h3>
+        <div class="cmp-row"><i>✓</i><div>Firm door-to-door rate in 20 seconds<small>Air, sea and FBA side by side. No email required.</small></div></div>
+        <div class="cmp-row"><i>✓</i><div>One all-in number, held for 72 hours<small>Pickup, export, freight, destination and cover — itemised.</small></div></div>
+        <div class="cmp-row"><i>✓</i><div>Landed cost before you book<small>Duty, VAT and fees calculated to the unit.</small></div></div>
+        <div class="cmp-row"><i>✓</i><div>Exceptions flagged before you ask<small>A health score on every shipment, updated at each milestone.</small></div></div>
+        <div class="cmp-row"><i>✓</i><div>An On-Time Pledge in writing<small>5+ days late: 25% back. 10+ days late: 100% back.</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="sec" id="services">
+  <div class="wrap">
+    <div class="shead rv">
+      <div><div class="k"><i></i>02 — Services</div><h2>Everything between the factory gate and your front door.</h2></div>
+      <p>Six services, one team, one invoice. Mix them per shipment — the Terminal prices the combination automatically.</p>
+    </div>
+    <div class="svc-grid rv">
+      <article class="svc">
+        <div class="svc-img"><img src="img/air-loading.jpg" alt="Goods being loaded onto a cargo aircraft" loading="lazy"><span>5–12 DAYS</span></div>
+        <div class="svc-body"><span class="no">SVC-01 / AIR</span><h3>Air Express &amp; Saver</h3><p>Next-flight out of Shenzhen, Guangzhou, Shanghai or Hong Kong. Express when launch dates are fixed, Saver when two days buy 20% off.</p><div class="svc-foot"><span>from $4.20/kg</span><em>↗</em></div></div>
+      </article>
+      <article class="svc">
+        <div class="svc-img"><img src="img/cranes-ship.jpg" alt="Container ship under gantry cranes at a terminal" loading="lazy"><span>22–40 DAYS</span></div>
+        <div class="svc-body"><span class="no">SVC-02 / OCEAN</span><h3>Ocean · LCL &amp; FCL</h3><p>Weekly consolidations from Yantian, Ningbo and Shanghai, plus direct 20GP, 40GP and 40HQ bookings on Matson, ZIM and alliance services.</p><div class="svc-foot"><span>from $2.10/kg · DDP</span><em>↗</em></div></div>
+      </article>
+      <article class="svc">
+        <div class="svc-img"><img src="img/workers-aisle.jpg" alt="Warehouse team walking a racking aisle" loading="lazy"><span>YIWU + SHENZHEN</span></div>
+        <div class="svc-body"><span class="no">SVC-03 / ORIGIN</span><h3>Consolidation &amp; inspection</h3><p>We collect from every supplier on your list, count and photograph each carton, re-pack to export standard and ship as one consignment.</p><div class="svc-foot"><span>30 days free storage</span><em>↗</em></div></div>
+      </article>
+      <article class="svc">
+        <div class="svc-img"><img src="img/port-aerial.jpg" alt="Aerial view of a container terminal at dusk" loading="lazy"><span>BOTH ENDS</span></div>
+        <div class="svc-body"><span class="no">SVC-04 / CUSTOMS</span><h3>Clearance &amp; compliance</h3><p>China export, U.S. bond and ISF, UK CDS, EU ICS2 and ATLAS, plus HS classification and PGA checks. Filed before the cargo lands.</p><div class="svc-foot"><span>99.8% first-pass accuracy</span><em>↗</em></div></div>
+      </article>
+      <article class="svc">
+        <div class="svc-img"><img src="img/warehouse-aisle.jpg" alt="Organised warehouse racking ready for FBA prep" loading="lazy"><span>US · CA · UK · EU · AU</span></div>
+        <div class="svc-body"><span class="no">SVC-05 / FBA</span><h3>Amazon FBA &amp; 3PL</h3><p>Appointment booking, FNSKU and pallet labels, floor-loaded or palletised delivery, and a timestamped photo POD the day it lands.</p><div class="svc-foot"><span>0 missed windows in 2026</span><em>↗</em></div></div>
+      </article>
+      <article class="svc">
+        <div class="svc-img"><img src="img/team-meeting.jpg" alt="Lane specialists reviewing shipments at a table" loading="lazy"><span>YOUR LANE TEAM</span></div>
+        <div class="svc-body"><span class="no">SVC-06 / DESK</span><h3>Dedicated lane team</h3><p>One named specialist and a backup who know your SKUs, your factories and your last three shipments. Reachable by WhatsApp, email or the Desk.</p><div class="svc-foot"><span>&lt; 2 min response</span><em>↗</em></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CONSOLE -->
+<section class="sec console" id="console">
+  <div class="wrap">
+    <div class="shead rv">
+      <div><div class="k"><i></i>03 — Inside the Terminal</div><h2>Not a status page. <em>An exception desk.</em></h2></div>
+      <p>Every shipment carries a live health score built from milestones, carrier data and documents. You work the exceptions; the Terminal watches the rest.</p>
+    </div>
+    <div class="cs-grid rv">
+      <!-- control tower -->
+      <div class="panel">
+        <div class="panel-head"><b>Control tower</b><span>4 active · 1 exception · updated 2 min ago</span></div>
+        <ul class="ct-list" id="ctList"></ul>
+        <div class="ct-detail" id="ctDetail"><b>Detail</b><span>Select a shipment to see its latest signal.</span></div>
+        <div class="full-band"><span>Health score = <b>milestones met + carrier reliability + document readiness</b></span><span>Owner: <b>L. Zhou</b> · backup <b>A. Pereira</b></span></div>
+      </div>
+      <!-- right column -->
+      <div class="cs-col">
+        <div class="panel">
+          <div class="panel-head"><b>Clearance desk</b><span>EB-5502 · LHR</span></div>
+          <ul class="cd-items" id="cdItems">
+            <li data-ok="1"><span style="border:0;padding:0;font:500 13px/1.3 var(--sans);text-transform:none;letter-spacing:0;color:#fff">Commercial invoice</span><span class="ready">Ready</span></li>
+            <li data-ok="1"><span style="border:0;padding:0;font:500 13px/1.3 var(--sans);text-transform:none;letter-spacing:0;color:#fff">Packing list · 14 cartons</span><span class="ready">Ready</span></li>
+            <li data-ok="1"><span style="border:0;padding:0;font:500 13px/1.3 var(--sans);text-transform:none;letter-spacing:0;color:#fff">Air waybill · 784-5520 9918</span><span class="ready">Ready</span></li>
+            <li data-ok="0" id="cdPending"><span style="border:0;padding:0;font:500 13px/1.3 var(--sans);text-transform:none;letter-spacing:0;color:#fff">CDS import declaration</span><span class="pending">Pending</span></li>
+            <li data-ok="1"><span style="border:0;padding:0;font:500 13px/1.3 var(--sans);text-transform:none;letter-spacing:0;color:#fff">EORI &amp; VAT · GB4829103</span><span class="ready">Verified</span></li>
+          </ul>
+          <div class="cd-foot"><span class="mono" id="cdStatus">4 of 5 ready · 1 action</span><button class="cd-btn" id="cdRun">Run pre-check →</button></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><b>Rate outlook</b><span>Week 01 · Mon 09:00 SGT</span></div>
+          <div class="ro-list">
+            <div class="ro-row"><span>USWC 40HQ · spot</span><b>$2,650 · ▲ 3%</b><div class="ro-bars"><i style="height:40%"></i><i style="height:52%"></i><i style="height:46%"></i><i style="height:60%"></i><i style="height:68%"></i><i class="hi" style="height:82%"></i></div><em>Buy window · next 5 days</em></div>
+            <div class="ro-row"><span>Asia–N. Europe 40HQ</span><b>$1,900 · ▼ 1%</b><div class="ro-bars"><i style="height:70%"></i><i style="height:64%"></i><i style="height:58%"></i><i style="height:62%"></i><i style="height:54%"></i><i class="hi" style="height:52%"></i></div><em>Hold · space is loose</em></div>
+            <div class="ro-row"><span>TPEB Air · 100 kg+</span><b>$4.95/kg · ▲ 6%</b><div class="ro-bars"><i style="height:34%"></i><i style="height:42%"></i><i style="height:50%"></i><i style="height:58%"></i><i style="height:66%"></i><i class="hi" style="height:78%"></i></div><em>Book now · pre-CNY tightness</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LANES -->
+<section class="sec" id="lanes">
+  <div class="wrap">
+    <div class="shead rv">
+      <div><div class="k"><i></i>04 — Lanes &amp; indicative rates</div><h2>16 published lanes. Prices on the page, not behind a form.</h2></div>
+      <p>Door-to-door for 100 kg / 0.6 CBM apparel out of Shenzhen. Sea includes duty and tax where marked DDP; air is ex-duty. Use the quote tab for your exact cartons.</p>
+    </div>
+    <div class="idx rv" id="idxBoard" aria-live="polite"></div>
+    <div class="idx-note rv" id="idxNote"></div>
+    <div class="ltabs rv" id="ltabs" role="tablist" aria-label="Filter lanes by region"></div>
+    <div class="swipe-hint" aria-hidden="true">Swipe for sea, FCL and transit times →</div>
+    <div class="tbl-wrap rv">
+      <table class="lt" id="laneTable">
+        <thead><tr><th>Destination</th><th>Gateway</th><th>Air · from</th><th>Sea LCL · from</th><th>FCL 40HQ · from</th><th style="text-align:right">Action</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="lanes-note rv"><span><b>All rates in USD.</b> Updated every Monday 09:00 SGT. DDP sea includes import duty and tax for general apparel; restricted or branded goods may differ.</span><span>FCL is port-to-port, excluding destination charges.</span></div>
+  </div>
+</section>
+
+<!-- PROOF -->
+<section class="sec proof" id="proof">
+  <div class="wrap">
+    <div class="shead rv">
+      <div><div class="k"><i></i>05 — Customers</div><h2>1,240 verified shippers. 4.9 average. Here are three.</h2></div>
+      <p>We only publish numbers our customers let us attach their name to. Full stories available on request.</p>
+    </div>
+    <div class="pr-grid rv">
+      <div class="pr">
+        <div class="big"><small>Landed cost</small>−31%</div>
+        <blockquote>“We moved all U.S. replenishment to Fangjie. <em>Landed cost fell by a third</em> in the first quarter — and I stopped chasing forwarders on WeChat.”</blockquote>
+        <div class="who"><i>MC</i><div><b>Maya Chen</b><span>Founder, OAK+LANE · Los Angeles</span></div></div>
+      </div>
+      <div class="pr">
+        <div class="big"><small>Time saved</small>6h → 0</div>
+        <blockquote>“The Terminal flags the exception before my team even opens their inbox. We went from <em>six hours a day of chasing</em> to checking one screen on Monday.”</blockquote>
+        <div class="who"><i>DO</i><div><b>Daniel Okafor</b><span>Head of Supply, KITH &amp; KIN · Manchester</span></div></div>
+      </div>
+      <div class="pr">
+        <div class="big"><small>Suppliers consolidated</small>22 → 1</div>
+        <blockquote>“Twenty-two factories in Yiwu, one monthly 40HQ, <em>zero missed FBA appointments</em> in eighteen months. The load plan alone paid for the switch.”</blockquote>
+        <div class="who"><i>SM</i><div><b>Sofia Marchetti</b><span>COO, RIVIERA SWIM · Milan</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="sec" id="faq">
+  <div class="wrap">
+    <div class="faq-grid">
+      <div class="faq-left rv">
+        <div class="k mono" style="display:inline-flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase"><i style="width:22px;height:2px;background:var(--blue);display:inline-block"></i>06 — FAQ</div>
+        <h2>Straight answers, before you ask.</h2>
+        <p>Still unsure? Open the Desk — it answers in seconds and hands you to a lane specialist when you want one.</p>
+        <button class="link" style="margin-top:22px" data-open-desk>Open the Desk</button>
+      </div>
+      <div class="faq-list rv" id="faqList">
+        <div class="fq"><button aria-expanded="false">Is this a marketplace or the actual forwarder?<i>+</i></button><div class="a"><p>We are the forwarder. Our own customs brokers, our own consolidation hubs in Shenzhen and Yiwu, and our own operations team. We buy space at wholesale and publish the price — you are not comparing twelve anonymous brokers.</p></div></div>
+        <div class="fq"><button aria-expanded="false">What exactly is included in the quote?<i>+</i></button><div class="a"><p>Pickup in China, export clearance, origin handling, main carriage, destination handling, and cargo cover up to $20,000. Sea DDP rates include import duty and tax. Air rates are ex-duty and marked clearly. There is no platform fee and no monthly minimum.</p></div></div>
+        <div class="fq"><button aria-expanded="false">How accurate is the landed cost calculator?<i>+</i></button><div class="a"><p>It uses the duty rate and VAT/GST you select, applied to goods value plus freight, plus our fixed clearance and delivery fee. Real duty depends on HS code, material and origin rules — a licensed broker confirms it before your cargo moves, and we tell you if the number changes.</p></div></div>
+        <div class="fq"><button aria-expanded="false">Do you ship batteries, liquids or branded goods?<i>+</i></button><div class="a"><p>Some lanes, yes. Lithium batteries need an MSDS and a DG check; liquids and cosmetics need ingredient and labelling review; branded goods need authorisation letters. Declare the product in the quote and the Desk will tell you which lanes are open.</p></div></div>
+        <div class="fq"><button aria-expanded="false">What happens if my shipment is late?<i>+</i></button><div class="a"><p>Every door-to-door booking has a committed date on its confirmation. More than five business days late: 25% of freight refunded. More than ten: 100%. We track it and process the refund within seven business days — no claim form.</p></div></div>
+        <div class="fq"><button aria-expanded="false">Can I use my own customs broker or carrier rates?<i>+</i></button><div class="a"><p>Yes. You can keep your own broker and still use the Terminal for booking, tracking and documents; there is a simple annual plan for that. Bring your negotiated carrier contracts and we will load them as private rates for your team.</p></div></div>
+        <div class="fq"><button aria-expanded="false">How do payments and terms work?<i>+</i></button><div class="a"><p>Invoices in USD, EUR, GBP or HKD by bank transfer or ACH. Approved accounts get 30-day terms from their second shipment. Rates are held for 72 hours without a card, and you are only charged once the booking is confirmed in writing.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- CTA -->
+<section class="cta" id="contact">
+  <div class="wrap">
+    <div class="cta-grid">
+      <h2>Get your first quote.<br><span>It takes 20 seconds.</span></h2>
+      <form class="cta-form" id="ctaForm" novalidate>
+        <label for="ctaEmail">Work email — we reply within 2 business hours</label>
+        <div class="cta-input"><input id="ctaEmail" type="email" placeholder="you@company.com" autocomplete="email"><button type="submit">Talk to a specialist →</button></div>
+        <div class="cta-ok" id="ctaOk" role="status"></div>
+        <small>Prefer to stay self-serve? The Terminal above is always open. No newsletter unless you ask.</small>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <span class="logo"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 7h11M4 12h8M4 17h11M15 7l5 5-5 5"/></svg></span><b>FANGJIE</b><sup>TERMINAL</sup></span>
+        <p>Door-to-door air and ocean freight from China to 38 countries. One terminal for rates, customs, documents and delivery.</p>
+        <ul><li><a href="mailto:eric@abccncb.com">eric@abccncb.com</a></li><li><a href="tel:+8675500000000">+86 755 0000 0000</a> · WhatsApp</li></ul>
+      </div>
+      <div><h4>Terminal</h4><ul><li><a href="#quote">Instant rate</a></li><li><a href="#quote">Landed cost</a></li><li><a href="#quote">Load plan</a></li><li><a href="#quote">Track a shipment</a></li></ul></div>
+      <div><h4>Services</h4><ul><li><a href="#services">Air Express &amp; Saver</a></li><li><a href="#services">Ocean LCL &amp; FCL</a></li><li><a href="#services">Consolidation</a></li><li><a href="#services">Customs &amp; compliance</a></li><li><a href="#services">Amazon FBA &amp; 3PL</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#why">Why Fangjie</a></li><li><a href="#console">Inside the Terminal</a></li><li><a href="#lanes">Lanes</a></li><li><a href="#proof">Customers</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+    </div>
+    <div class="foot-mid"><span>NVOCC</span><span>FMC OTI bond on file</span><span>IATA CASS</span><span>AEO Advanced</span><span>ISO 9001:2015</span><span>Licensed customs broker · US · UK · EU</span></div>
+    <div class="foot-bot"><span>© <span id="yr">2026</span> Fangjie Logistics Co., Ltd. · Shenzhen · Los Angeles · Rotterdam · Manchester</span><span>Rates indicative · subject to cargo details · <a href="#faq">Terms</a> · <a href="#faq">Privacy</a></span></div>
+  </div>
+</footer>
+
+<!-- Desk -->
+<button class="desk-btn" id="deskOpen" aria-label="Open the Desk"><i></i>The Desk</button>
+<aside class="desk-panel" id="deskPanel" aria-label="The Desk">
+  <div class="desk-head"><div><b>The Desk</b><span>Instant answers · humans in under 2 min</span></div><button id="deskClose">Close ✕</button></div>
+  <div class="desk-msgs" id="deskMsgs"></div>
+  <div class="desk-chips" id="deskChips">
+    <button data-chip="Get me a rate">Get a rate</button>
+    <button data-chip="Track my cargo">Track cargo</button>
+    <button data-chip="Customs and duties">Customs</button>
+    <button data-chip="Talk to a human">Human</button>
+  </div>
+  <form class="desk-form" id="deskForm"><input id="deskInput" placeholder="Ask about a lane, a document, a delay…" autocomplete="off" aria-label="Message"><button type="submit">Send</button></form>
+</aside>
+
+<!-- Modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-bg" data-close-modal></div>
+  <div class="modal-card">
+    <button class="modal-close" data-close-modal>Close ✕</button>
+    <div id="mFormView">
+      <span class="mono" style="color:var(--blue);font-weight:600">72-hour rate hold</span>
+      <h3 id="modalTitle">Reserve this rate.</h3>
+      <p>No card needed. We hold the price for 72 hours and send a booking link with the full line-item breakdown.</p>
+      <div class="m-sum" id="mSum"></div>
+      <form class="m-form" id="mForm">
+        <div class="fld"><label for="mName">Full name</label><input id="mName" required placeholder="Maya Chen"></div>
+        <div class="fld"><label for="mCompany">Company</label><input id="mCompany" required placeholder="OAK+LANE"></div>
+        <div class="fld full"><label for="mEmail">Work email</label><input id="mEmail" type="email" required placeholder="you@company.com"></div>
+        <div class="fld full"><label for="mNote">Ready date / supplier city (optional)</label><input id="mNote" placeholder="e.g. 12 Jan, Dongguan"></div>
+        <button type="submit" class="btn blue">Hold this rate →</button>
+      </form>
+    </div>
+    <div class="m-ok" id="mOk">
+      <div class="tick">✓</div>
+      <span class="mono" style="color:var(--blue);font-weight:600">Rate held</span>
+      <h3 style="margin-top:10px">Locked for 72 hours.</h3>
+      <p id="mOkText"></p>
+      <div class="m-ref" id="mRef">REF</div><br>
+      <button class="btn ghost" id="mAgain">Back to the Terminal</button>
+    </div>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(s,c){ return (c||document).querySelector(s); };
+  var $$ = function(s,c){ return Array.prototype.slice.call((c||document).querySelectorAll(s)); };
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("#yr").textContent = new Date().getFullYear();
+
+  /* ---------- ticker + index board (live FBX / Drewry WCI) ---------- */
+  function tickerHTML(){
+    var M = EB.MARKET, h = "";
+    ["FBX","FBX01","FBX03","FBX11","FBX13"].forEach(function(k){
+      var t = M.fbx[k]; if(!t) return;
+      h += "<span><b>" + k + " " + EB.FBX_LABEL[k].toUpperCase() + "</b> $" + t.v.toLocaleString("en-US") + ' <i' + (t.c < 0 ? ' class="dn"' : '') + ">" + (t.c >= 0 ? "▲ " : "▼ ") + Math.abs(t.c).toFixed(1) + "%</i></span>";
+    });
+    var w = M.wci || {};
+    if(w.value) h += "<span><b>Drewry WCI</b> $" + w.value.toLocaleString("en-US") + ' <i' + (w.change < 0 ? ' class="dn"' : '') + ">" + (w.change >= 0 ? "▲ " : "▼ ") + Math.abs(w.change) + "%</i></span>";
+    h += "<span><b>Shenzhen → LHR</b> 6–9 days</span><span><b>Ningbo → Rotterdam</b> 32–40 days</span><span><b>Quote median</b> 19 sec</span><span><b>On-time</b> 98.4%</span>";
+    return h;
+  }
+  function buildTicker(){ var tt = $("#tickTrack"); var h = tickerHTML(); tt.innerHTML = h + h; }
+  buildTicker();
+
+  function renderIdx(){
+    var M = EB.MARKET, box = $("#idxBoard"), note = $("#idxNote"); if(!box) return;
+    var h = "";
+    ["FBX","FBX01","FBX03","FBX11","FBX13"].forEach(function(k){
+      var t = M.fbx[k]; if(!t) return;
+      h += '<div class="idx-c"><small><span>' + k + '</span><i class="' + (t.c >= 0 ? "up" : "dn") + '">' + (t.c >= 0 ? "▲ " : "▼ ") + Math.abs(t.c).toFixed(1) + '%</i></small><b>$' + t.v.toLocaleString("en-US") + '</b><span class="l">' + EB.FBX_LABEL[k] + '</span></div>';
+    });
+    box.innerHTML = h;
+    var w = M.wci || {}, s = M.sources || [];
+    note.innerHTML = '<span><span class="dot"></span>' + (M.live ? "Live feed" : "Last snapshot") + " · " + EB.marketTime() + " · Drewry WCI $" + (w.value || 0).toLocaleString("en-US") + " (" + EB.pct(w.change || 0) + ", " + (w.asOf || "") + ")</span>"
+      + '<span>Ocean quotes re-base to these prints automatically · <a href="' + (s[0] ? s[0].url : "#") + '" target="_blank" rel="noopener">FBX ↗</a> · <a href="' + (s[1] ? s[1].url : "#") + '" target="_blank" rel="noopener">WCI ↗</a></span>';
+  }
+  EB.loadMarket().then(function(){ buildTicker(); renderIdx(); if(lastInput) runRate(false); });
+
+  /* ---------- header + mobile nav ---------- */
+  var hdr = $("#hdr");
+  addEventListener("scroll", function(){ hdr.style.boxShadow = scrollY > 8 ? "0 8px 0 -7px rgba(11,12,14,.12)" : "none"; }, {passive:true});
+  var mnav = $("#mnav");
+  function menu(on){ mnav.classList.toggle("open", on); mnav.setAttribute("aria-hidden", !on); document.body.style.overflow = on ? "hidden" : ""; }
+  $("#burger").addEventListener("click", function(){ menu(true); });
+  $("#mnavClose").addEventListener("click", function(){ menu(false); });
+  $$("#mnav a").forEach(function(a){ a.addEventListener("click", function(){ menu(false); }); });
+
+  /* ---------- reveal ---------- */
+  if("IntersectionObserver" in window && !reduced){
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }); }, {threshold:.1, rootMargin:"0px 0px -5% 0px"});
+    $$(".rv").forEach(function(el){ io.observe(el); });
+  } else { $$(".rv").forEach(function(el){ el.classList.add("in"); }); }
+
+  /* ---------- terminal tabs ---------- */
+  var tabs = $$(".term-tab");
+  function activateTab(name){
+    tabs.forEach(function(t){ t.classList.toggle("active", t.dataset.tab === name); });
+    $$(".tpanel").forEach(function(p){ p.classList.toggle("active", p.id === "tp-" + name); });
+  }
+  tabs.forEach(function(t){ t.addEventListener("click", function(){ activateTab(t.dataset.tab); }); });
+
+  /* ---------- RATE ---------- */
+  var R = { origin:$("#r-origin"), dest:$("#r-dest"), cargo:$("#r-cargo"), weight:$("#r-weight"), cbm:$("#r-cbm"), fba:$("#r-fba") };
+  EB.ORIGINS.forEach(function(o){ var op=document.createElement("option"); op.value=o; op.textContent=o+", CN"; R.origin.appendChild(op); });
+  var zKeys = Object.keys(EB.ZONES);
+  zKeys.forEach(function(k){ var op=document.createElement("option"); op.value=k; op.textContent=EB.ZONES[k].name + " · " + k; if(k==="US") op.selected=true; R.dest.appendChild(op); });
+  EB.CARGO.forEach(function(c){ var op=document.createElement("option"); op.value=c.id; op.textContent=c.name; R.cargo.appendChild(op); });
+
+  var lastQ = null, lastInput = null, pick = null;
+  function runRate(scroll){
+    var input = { dest:R.dest.value, cargo:R.cargo.value, weight:Math.max(1, +R.weight.value||100), cbm:Math.max(0.02, +R.cbm.value||0.6), fba:R.fba.checked };
+    lastInput = input;
+    var q = EB.computeQuote(input); lastQ = q;
+    var html = '<div class="rres-head"><b>' + input.weight + ' kg · ' + q.cbm.toFixed(2) + ' CBM → ' + q.zone.name + '</b><span class="mono" style="color:var(--grey)">ref ' + q.ref + ' · committed dates from today</span></div><div class="rres-grid">';
+    q.options.forEach(function(o, i){
+      var per = o.mode === "air" ? o.price / q.airW : o.price / Math.max(input.weight, 1);
+      html += '<article class="rcard' + (o.badge === "Recommended" ? " rec" : "") + '" data-i="' + i + '">'
+        + '<span class="rb">' + o.badge + '</span><h4>' + o.name + '</h4><p class="rsub">' + o.sub + '</p>'
+        + '<div class="rprice">' + EB.money(o.price) + '</div><div class="rper">all-in · $' + per.toFixed(2) + '/kg · ' + o.basis + '</div>'
+        + '<div class="rmeta"><span>' + o.days[0] + '–' + o.days[1] + ' days</span><span>by ' + EB.fmtDate(o.eta, true) + '</span></div>'
+        + '<ul>' + o.breakdown.slice(0, 3).map(function(b){ return '<li><span>' + b[0].split(" · ")[0] + '</span><b>' + b[1] + '</b></li>'; }).join('') + '</ul>'
+        + '<button class="rbtn" data-pick>' + (o.badge === "Recommended" ? "Hold this rate →" : "Select " + o.name + " →") + '</button>'
+        + '<div class="rcap">' + o.tags.join(" · ") + '</div></article>';
+    });
+    html += '</div>';
+    var box = $("#rRes"); box.innerHTML = html; box.classList.add("show");
+    if(scroll) box.scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "nearest"});
+  }
+  $("#quoteForm").addEventListener("submit", function(e){ e.preventDefault(); runRate(false); });
+  $("#rRes").addEventListener("click", function(e){
+    var b = e.target.closest("[data-pick]"); if(!b || !lastQ) return;
+    pick = lastQ.options[+b.closest(".rcard").dataset.i];
+    openModal();
+  });
+
+  /* ---------- LANDED COST ---------- */
+  var LC = { unit:$("#lc-unit"), units:$("#lc-units"), freight:$("#lc-freight"), duty:$("#lc-duty"), vat:$("#lc-vat"), fees:$("#lc-fees") };
+  var LC_COLORS = ["#0B0C0E", "#1E39F5", "#7E97FF", "#BFCCFF", "#E7EBFF"];
+  function calcLanded(){
+    var unit = Math.max(0, +LC.unit.value||0), units = Math.max(1, +LC.units.value||1), freight = Math.max(0, +LC.freight.value||0);
+    var dutyR = (+LC.duty.value||0)/100, vatR = (+LC.vat.value||0)/100, fees = Math.max(0, +LC.fees.value||0);
+    var goods = unit*units, duty = (goods + freight)*dutyR, vat = (goods + freight + duty)*vatR;
+    var total = goods + freight + duty + vat + fees, per = total/units;
+    $("#lcPerUnit").textContent = "$" + per.toFixed(2);
+    $("#lcSummary").textContent = "On " + units.toLocaleString("en-US") + " units at $" + unit.toFixed(2) + " each. Total landed: " + EB.money(total) + " · duty $" + Math.round(duty).toLocaleString("en-US") + " · VAT/GST $" + Math.round(vat).toLocaleString("en-US") + ".";
+    var parts = [["Goods", goods], ["Freight", freight], ["Duty", duty], ["VAT/GST", vat], ["Fees", fees]];
+    $("#lcStack").innerHTML = parts.map(function(p, i){ return '<i style="width:' + (total > 0 ? (p[1]/total*100) : 0).toFixed(2) + '%;background:' + LC_COLORS[i] + '" title="' + p[0] + '"></i>'; }).join("");
+    $("#lcRows").innerHTML = parts.map(function(p, i){
+      var note = i === 0 ? units + " × $" + unit.toFixed(2) : (i === 2 ? "on goods + freight" : (i === 3 ? "on goods + freight + duty" : ""));
+      return '<tr><td><span style="display:inline-block;width:9px;height:9px;border:1px solid var(--ink);background:' + LC_COLORS[i] + ';margin-right:8px"></span>' + p[0] + '<small>' + note + '</small></td><td>' + EB.money(p[1]) + '<small>$' + (p[1]/units).toFixed(2) + '/u</small></td></tr>';
+    }).join("") + '<tr class="total"><td>Landed total</td><td>' + EB.money(total) + '<small>$' + per.toFixed(2) + '/u</small></td></tr>';
+  }
+  Object.keys(LC).forEach(function(k){ LC[k].addEventListener("input", calcLanded); LC[k].addEventListener("change", calcLanded); });
+  calcLanded();
+
+  /* ---------- LOAD PLAN ---------- */
+  var LP = { l:$("#lp-l"), w:$("#lp-w"), h:$("#lp-h"), kg:$("#lp-kg"), qty:$("#lp-qty"), ct:$("#lp-ct") };
+  var SPECS = { "20GP":{ L:589, W:234, H:239, payload:28000, vol:33.2 }, "40GP":{ L:1203, W:235, H:239, payload:26700, vol:67.5 }, "40HQ":{ L:1203, W:235, H:269, payload:26200, vol:76.2 } };
+  function calcLoad(){
+    var l = Math.max(1, +LP.l.value||1), w = Math.max(1, +LP.w.value||1), h = Math.max(1, +LP.h.value||1), kg = Math.max(0.1, +LP.kg.value||1), qty = Math.max(1, Math.round(+LP.qty.value||1));
+    var s = SPECS[LP.ct.value];
+    var dims = [l, w, h], perms = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]], best = null;
+    perms.forEach(function(p){
+      var cols = Math.floor(s.L/dims[p[0]]), rows = Math.floor(s.W/dims[p[1]]), layers = Math.floor(s.H/dims[p[2]]);
+      var n = cols*rows*layers;
+      if(!best || n > best.n) best = { cols:cols, rows:rows, layers:layers, n:n };
+    });
+    var cap = Math.floor(s.payload/kg);
+    var fit = Math.max(0, Math.min(best.n, cap));
+    var need = fit > 0 ? Math.ceil(qty/fit) : 0;
+    var util = fit * (l*w*h/1e6) / s.vol * 100;
+    $("#lpFit").textContent = fit.toLocaleString("en-US");
+    $("#lpNeed").textContent = need;
+    $("#lpUtil").innerHTML = util.toFixed(1) + "<small>%</small>";
+    $("#lpPay").innerHTML = (fit*kg/1000).toFixed(1) + "<small>T</small>";
+    $("#lpView").textContent = best.cols + " × " + best.rows + " per layer";
+    var g = $("#lpGrid");
+    var style = "grid-template-columns:repeat(" + Math.min(best.cols, 26) + ",1fr);width:" + Math.min(100, Math.max(8, (Math.min(best.cols,26)/Math.max(best.rows,1))*100 * 0.62)) + "%";
+    g.setAttribute("style", style);
+    var cells = Math.min(best.cols, 26) * Math.min(best.rows, 14), out = "";
+    for(var i=0;i<cells;i++) out += "<i></i>";
+    g.innerHTML = out;
+    $("#lpNote").textContent = fit === 0 ? "This carton is too heavy or too large for the selected container." : "Floor-loaded · " + best.layers + " layers high · " + (cap < best.n ? "weight-limited (" + cap + " cartons max by payload)" : "cube-limited") + ". " + (need <= 1 ? "One " + LP.ct.value + " fits the full order." : need + " × " + LP.ct.value + " needed for " + qty.toLocaleString("en-US") + " cartons.");
+  }
+  Object.keys(LP).forEach(function(k){ LP[k].addEventListener("input", calcLoad); LP[k].addEventListener("change", calcLoad); });
+  calcLoad();
+
+  /* ---------- TRACK ---------- */
+  function renderTrack(code){
+    var res = EB.getTrack(code), box = $("#trkResult");
+    if(!res){
+      box.innerHTML = '<p class="tk-empty"><b style="color:var(--ink);font-weight:700">No record for that number.</b> Check the format — Fangjie numbers look like EB-8841-2057-CN — or pick one of the examples above.</p>';
+      return;
+    }
+    var steps = res.steps.map(function(s){
+      return '<li class="' + s.state + '"><i></i><b>' + s.label + '</b><span>' + s.date + ' · ' + s.place + '</span>' + (s.note ? '<div class="tnote">' + s.note + '</div>' : '') + '</li>';
+    }).join("");
+    var meta = res.meta.map(function(m){ return '<div><span>' + m[0] + '</span><b>' + m[1] + '</b></div>'; }).join("");
+    box.innerHTML = '<div class="tk-card"><div class="tk-side"><span class="mono">' + res.id + '</span><h4>' + res.route + '</h4><p>' + res.mode + '</p><span class="stat">' + res.status + '</span></div>'
+      + '<div class="tk-main"><div class="tk-prog"><i style="width:' + res.pct + '%"></i></div><div class="tk-eta"><span>' + res.pct + '% complete</span><span>' + res.etaNote + ' · <b>' + res.eta + '</b></span></div>'
+      + '<div class="tk-meta">' + meta + '</div><ol class="tk-steps">' + steps + '</ol></div></div>';
+  }
+  var ts = $("#trkSamples");
+  EB.TRACK_SAMPLES.forEach(function(s){
+    var b = document.createElement("button"); b.type = "button"; b.textContent = s;
+    b.addEventListener("click", function(){ $("#trkInput").value = s; renderTrack(s); });
+    ts.appendChild(b);
+  });
+  $("#trkForm").addEventListener("submit", function(e){ e.preventDefault(); renderTrack($("#trkInput").value.trim()); });
+  function gotoTerminal(tab, trackSample){
+    activateTab(tab);
+    $("#quote").scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "start"});
+    if(trackSample){ $("#trkInput").value = trackSample; renderTrack(trackSample); }
+  }
+  $$("[data-goto-track]").forEach(function(b){ b.addEventListener("click", function(){ gotoTerminal("track"); }); });
+
+  /* ---------- MODAL ---------- */
+  var modal = $("#modal"), lastFocus = null;
+  function openModal(){
+    if(!lastQ || !pick) return;
+    lastFocus = document.activeElement;
+    $("#mFormView").style.display = "block"; $("#mOk").classList.remove("show");
+    $("#mSum").innerHTML = "<div><b>" + pick.name + " · " + lastQ.zone.name + "</b><span>" + pick.days[0] + "–" + pick.days[1] + " days · " + pick.basis + " · ref " + lastQ.ref + "</span></div><strong>" + EB.money(pick.price) + "</strong>";
+    $("#mSum").dataset.id = pick.id;
+    modal.classList.add("open"); document.body.style.overflow = "hidden";
+    setTimeout(function(){ $("#mName").focus(); }, 80);
+  }
+  function closeModal(){ modal.classList.remove("open"); document.body.style.overflow = ""; if(lastFocus) lastFocus.focus(); }
+  $$("[data-close-modal]").forEach(function(b){ b.addEventListener("click", closeModal); });
+  $("#mForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var n = $("#mName").value.trim(), em = $("#mEmail").value.trim(), co = $("#mCompany").value.trim();
+    if(!n || !co || em.indexOf("@") < 1){
+      [["#mName", n], ["#mCompany", co], ["#mEmail", em.indexOf("@") > 0]].forEach(function(p){ $(p[0]).style.borderColor = p[1] ? "var(--ink)" : "var(--red)"; });
+      if(!n) $("#mName").focus(); else if(!co) $("#mCompany").focus(); else $("#mEmail").focus();
+      return;
+    }
+    var ref = lastQ.ref + "-" + Math.random().toString(36).slice(2, 5).toUpperCase();
+    $("#mRef").textContent = "HOLD REF · " + ref;
+    $("#mOkText").textContent = n + ", your " + pick.name + " rate of " + EB.money(pick.price) + " to " + lastQ.zone.name + " is held for 72 hours. A confirmation is on its way to " + em + ", and " + co + "'s lane specialist will introduce themselves within two business hours.";
+    $("#mFormView").style.display = "none"; $("#mOk").classList.add("show");
+  });
+  $("#mAgain").addEventListener("click", function(){ closeModal(); gotoTerminal("rate"); });
+
+  /* ---------- CONTROL TOWER ---------- */
+  var CT = [
+    { id:"EB-8841", lane:"Shenzhen → Los Angeles", sub:"Ocean Express · CLX · 148 ctns", eta:"Jan 08", score:96, cls:"ok", note:"Vessel on schedule. Clearance slot pre-booked for Jan 06; nothing needed from you." },
+    { id:"EB-5502", lane:"Shenzhen → Manchester", sub:"Air Express · 312 kg", eta:"Jan 02", score:71, cls:"watch", note:"Customs query on 2 of 14 lines. Broker is responding today; release expected within 24h. No action from you unless we message." },
+    { id:"EB-1207", lane:"Ningbo → Berlin", sub:"Ocean LCL · DDP · 4 pallets", eta:"Today 17:30", score:93, cls:"ok", note:"Out for delivery on vehicle EB-14. Driver will call 30 minutes before arrival; POD photos will follow." },
+    { id:"EB-7730", lane:"Yiwu → Sydney", sub:"Ocean LCL · 9.4 CBM", eta:"Jan 19", score:64, cls:"watch", note:"Vessel rolled 2 days. Already rebooked on the next weekly sailing — ETA moves by 5 days, still inside the committed window." },
+    { id:"EB-6418", lane:"Guangzhou → Chicago FBA", sub:"Air Saver · 14 pallets", eta:"Jan 06", score:58, cls:"risk", note:"FBA appointment at risk: Amazon pushed the slot by 24h. Two options ready for your approval — rebook Jan 05 or hold Jan 07." }
+  ];
+  var ctList = $("#ctList"), ctDetail = $("#ctDetail");
+  function renderCT(sel){
+    ctList.innerHTML = CT.map(function(c, i){
+      return '<li class="ct-row' + (i === sel ? " sel" : "") + '" data-i="' + i + '"><span class="id">' + c.id + '</span><div class="lane"><b>' + c.lane + '</b><span>' + c.sub + '</span></div><div class="eta">' + c.eta + '<span>ETA</span></div><span class="score ' + c.cls + '">' + c.score + ' ' + (c.cls === "ok" ? "TRACK" : c.cls === "watch" ? "WATCH" : "ACT") + '</span></li>';
+    }).join("");
+    var c = CT[sel];
+    ctDetail.innerHTML = '<b>' + c.id + ' signal</b><span>' + c.note + '</span>';
+  }
+  ctList.addEventListener("click", function(e){
+    var row = e.target.closest(".ct-row"); if(!row) return;
+    var i = +row.dataset.i; $$(".ct-row", ctList).forEach(function(r, j){ r.classList.toggle("sel", i === j); });
+    var c = CT[i]; ctDetail.innerHTML = '<b>' + c.id + ' signal</b><span>' + c.note + '</span>';
+  });
+  renderCT(1);
+
+  /* ---------- CLEARANCE PRE-CHECK ---------- */
+  $("#cdRun").addEventListener("click", function(){
+    var btn = this; btn.disabled = true; btn.textContent = "Checking…";
+    var pend = $("#cdPending");
+    setTimeout(function(){
+      if(pend){ pend.classList.remove("pending"); pend.classList.add("ready"); pend.querySelector("span:last-child").textContent = "Drafted"; pend.removeAttribute("id"); }
+      $("#cdStatus").textContent = "5 of 5 ready · 0 exceptions · HS 6204.62 confirmed";
+      btn.textContent = "Pre-check passed ✓";
+    }, reduced ? 50 : 750);
+  });
+
+  /* ---------- LANES ---------- */
+  var REGIONS = ["All", "Americas", "Europe", "Asia-Pacific", "Middle East"];
+  var ltabs = $("#ltabs"), ltbody = $("#laneTable tbody");
+  REGIONS.forEach(function(r, i){
+    var b = document.createElement("button"); b.className = "ltab" + (i === 0 ? " active" : ""); b.type = "button"; b.textContent = r; b.dataset.region = r;
+    if(r === "All") b.textContent = "All 16 lanes";
+    ltabs.appendChild(b);
+  });
+  Object.keys(EB.ZONES).forEach(function(code){
+    var z = EB.ZONES[code];
+    var airPer = (100*z.air[0] + EB.FIXED.air)/100;
+    var seaPer = (0.6*z.lcl[0] + EB.FIXED.lcl)/100;
+    var tr = document.createElement("tr"); tr.dataset.region = z.region;
+    tr.innerHTML = '<td class="name"><b>' + z.name + '</b><span>' + code + ' · ' + z.region + '</span></td>'
+      + '<td class="num"><b>' + z.port + '</b><span>Direct or 1 transhipment</span></td>'
+      + '<td class="num"><b>$' + airPer.toFixed(2) + '/kg</b><span>' + z.air[1] + '–' + z.air[2] + ' days · ex-duty</span></td>'
+      + '<td class="num"><b>$' + seaPer.toFixed(2) + '/kg</b><span>' + z.lcl[1] + '–' + z.lcl[2] + ' days · DDP</span></td>'
+      + '<td class="num"><b>' + EB.money(z.fcl[1]) + '</b><span>' + z.fcl[2] + '–' + z.fcl[3] + ' days · port-to-port</span></td>'
+      + '<td class="act"><button data-lane="' + code + '">Quote this lane →</button></td>';
+    ltbody.appendChild(tr);
+  });
+  ltabs.addEventListener("click", function(e){
+    var b = e.target.closest(".ltab"); if(!b) return;
+    $$(".ltab", ltabs).forEach(function(x){ x.classList.toggle("active", x === b); });
+    var r = b.dataset.region;
+    $$("tr", ltbody).forEach(function(tr){ tr.classList.toggle("hide", r !== "All" && tr.dataset.region !== r); });
+  });
+  ltbody.addEventListener("click", function(e){
+    var b = e.target.closest("[data-lane]"); if(!b) return;
+    R.dest.value = b.dataset.lane;
+    runRate(false);
+    activateTab("rate");
+    $("#quote").scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "start"});
+  });
+
+  /* ---------- FAQ ---------- */
+  $$(".fq").forEach(function(item){
+    var btn = $("button", item), a = $(".a", item);
+    btn.addEventListener("click", function(){
+      var open = item.classList.contains("open");
+      $$(".fq.open").forEach(function(o){ o.classList.remove("open"); $("button", o).setAttribute("aria-expanded", "false"); $(".a", o).style.maxHeight = "0px"; });
+      item.classList.toggle("open", !open); btn.setAttribute("aria-expanded", String(!open));
+      a.style.maxHeight = !open ? a.scrollHeight + "px" : "0px";
+    });
+  });
+
+  /* ---------- CTA ---------- */
+  $("#ctaForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = $("#ctaEmail").value.trim(), ok = $("#ctaOk");
+    if(v.indexOf("@") < 1){ ok.textContent = "Please enter a valid work email."; $("#ctaEmail").focus(); return; }
+    ok.textContent = "Thanks — a lane specialist will reply to " + v + " within 2 business hours."; $("#ctaEmail").value = "";
+  });
+
+  /* ---------- DESK ---------- */
+  var panel = $("#deskPanel"), msgs = $("#deskMsgs"), started = false;
+  function bubble(text, who){ var d = document.createElement("div"); d.className = "dmsg " + who; d.textContent = text; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; }
+  function action(label, fn){ var w = document.createElement("div"); w.className = "dact"; var b = document.createElement("button"); b.type = "button"; b.textContent = label + " →"; b.addEventListener("click", fn); w.appendChild(b); msgs.appendChild(w); msgs.scrollTop = msgs.scrollHeight; }
+  function openDesk(){ panel.classList.add("open"); if(!started){ started = true; bubble("Welcome to the Fangjie Desk. Ask about rates, a shipment, customs or FBA — or pick a shortcut below.", "bot"); } setTimeout(function(){ $("#deskInput").focus(); }, 220); }
+  function closeDesk(){ panel.classList.remove("open"); }
+  $("#deskOpen").addEventListener("click", function(){ panel.classList.contains("open") ? closeDesk() : openDesk(); });
+  $("#deskClose").addEventListener("click", closeDesk);
+  $$("[data-open-desk]").forEach(function(b){ b.addEventListener("click", openDesk); });
+  function send(text){
+    text = (text || "").trim(); if(!text) return;
+    bubble(text, "user"); $("#deskInput").value = "";
+    var r = EB.deskReply(text), t = text.toLowerCase();
+    var typing = bubble("· · ·", "bot typing");
+    setTimeout(function(){
+      typing.remove(); bubble(r.text, "bot");
+      if(/get.*rate|price|quote|cost|how much|^get a rate/.test(t)) action("Open instant rate", function(){ closeDesk(); gotoTerminal("rate"); });
+      else if(/track|where|status|cargo/.test(t)) action("Track a shipment", function(){ closeDesk(); gotoTerminal("track", "EB-8841-2057-CN"); });
+      else if(/custom|duty|tax|clearance/.test(t)) action("Open landed cost & clearance", function(){ closeDesk(); activateTab("landed"); $("#quote").scrollIntoView({behavior: reduced ? "auto" : "smooth"}); });
+      else if(/fba|amazon|3pl/.test(t)) action("Price an FBA lane", function(){ closeDesk(); R.fba.checked = true; activateTab("rate"); runRate(false); $("#quote").scrollIntoView({behavior: reduced ? "auto" : "smooth"}); });
+      else if(/human|call|phone|email|talk|person|sales/.test(t)) action("eric@abccncb.com", function(){ location.href = "mailto:eric@abccncb.com"; });
+    }, reduced ? 60 : 650);
+  }
+  $("#deskForm").addEventListener("submit", function(e){ e.preventDefault(); send($("#deskInput").value); });
+  $$("#deskChips button").forEach(function(b){ b.addEventListener("click", function(){ send(b.dataset.chip); }); });
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){
+      if(modal.classList.contains("open")) closeModal();
+      else if(panel.classList.contains("open")) closeDesk();
+      else if(mnav.classList.contains("open")) menu(false);
+    }
+  });
+})();
+</script>
+</body>
+</html>
